@@ -356,7 +356,7 @@ html[data-scroll-lock="true"] body { padding-right: var(--sbw, 0px); }
 
 /* First scroll on short phones (≤700px tall, e.g. 360×640): hero + L2 lead-ins + a peek of the coupon strip must still fit. */
 @media (max-width: 47.99rem) and (max-height: 700px) {
-  .nf-s-hero-img { height: clamp(104px, 21svh, 160px); }
+  .nf-s-hero-img { height: clamp(176px, 27svh, 210px); }
   .nf-s-cap { padding-top: 12px; padding-bottom: 16px; }
   .nf-s-hide { display: none; }
   .nf-s-lead-pad { padding-top: 16px; padding-bottom: 8px; }
@@ -392,3 +392,32 @@ html[data-nonav="true"] { --bottom-nav-h: 0px; }
   .zoomable img { transition: transform 0.45s var(--ease-editorial); will-change: transform; }
   .zoomable[data-zoom="1"] img { transform: scale(2); transform-origin: var(--ox, 50%) var(--oy, 50%); transition: transform 0.3s var(--ease-editorial); }
 }
+
+/* ── Visual direction 2027: square geometry, flat surfaces ───────────────────────────────────────────────────────────
+   Default corner radius is 0 for every custom UI element — cards, buttons, chips, inputs, images, banners, nav, sheets.
+   Native radio / checkbox glyphs keep their platform shape. See docs/HOME_2027.md. */
+*, *::before, *::after { border-radius: 0 !important; }
+input[type="radio"], input[type="checkbox"] { border-radius: revert !important; }
+
+/* Two display steps above the 32px Typography-rules ceiling, for campaign titles and wordmarks only. */
+@utility type-title {
+  font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-weight: 600;
+  font-size: clamp(30px, 4.6vw, 60px);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+@utility type-hero {
+  font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-weight: 600;
+  font-size: clamp(44px, 8vw, 120px);
+  line-height: 0.92;
+  letter-spacing: -0.05em;
+}
+
+/* Full-bleed blocks that still line their text up with the 1344px container (padding % = width of the containing block). */
+:root { --nf-gut: 16px; }
+@media (min-width: 48rem) { :root { --nf-gut: 24px; } }
+@media (min-width: 64rem) { :root { --nf-gut: 32px; } }
+@utility edge-l { padding-left: max(var(--nf-gut), calc((100% - 1344px) / 2 + var(--nf-gut))); }
+@utility edge-r { padding-right: max(var(--nf-gut), calc((100% - 1344px) / 2 + var(--nf-gut))); }

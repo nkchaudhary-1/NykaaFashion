@@ -13,8 +13,8 @@ export default function NfLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
       <NfChromeSwap />
-      <div data-nf-shell className="bg-white text-nf-ink" style={{ fontFamily: "var(--font-inter), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" }}>
-        <Suspense fallback={<div className="h-14 md:h-16" />}><NfHeader /></Suspense>
+      <div data-nf-shell className="bg-white pb-[72px] text-nf-ink lg:pb-0" style={{ fontFamily: "var(--font-inter), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" }}>
+        <Suspense fallback={null}><NfHeader /></Suspense>
         {children}
         <NfFooter />
         <Suspense fallback={null}><NfBottomNav /></Suspense>

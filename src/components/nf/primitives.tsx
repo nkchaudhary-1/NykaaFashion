@@ -17,14 +17,14 @@ export type Tone = keyof typeof TONES;
 export function ModuleSection({ id, tone = "white", eyebrow, title, subtitle, action, children, bleed = false, hideTitle = false, className }: { id: string; tone?: Tone; /** small uppercase line above the title */ eyebrow?: string; title: string; subtitle?: string; action?: ReactNode; children: ReactNode; /** creative runs edge to edge; the header stays in the gutter */ bleed?: boolean; /** the creative carries its own visible headline — keep the h2 for screen readers */ hideTitle?: boolean; className?: string }) {
   const hid = `nf-${id}-title`;
   return (
-    <section aria-labelledby={hid} data-module={id} className={cn(TONES[tone], "border-t border-black/[0.04] py-8 md:py-12 lg:py-16", className)}>
+    <section aria-labelledby={hid} data-module={id} className={cn(TONES[tone], "py-10 md:py-14 lg:py-20", className)}>
       <Reveal>
         <div className="container-nf">
-          <header className={cn("flex items-end justify-between gap-4", hideTitle ? "sr-only" : "mb-5 md:mb-6 lg:mb-8")}>
+          <header className={cn("flex items-end justify-between gap-4", hideTitle ? "sr-only" : "mb-6 md:mb-8 lg:mb-10")}>
             <div className="min-w-0">
               {eyebrow && <p className="type-label-sm mb-2 text-nf-accent">{eyebrow}</p>}
-              <h2 id={hid} className="type-h2 text-nf-ink lg:type-h1">{title}</h2>
-              {subtitle && <p className="type-bl2 mt-1 text-nf-muted lg:type-bl1">{subtitle}</p>}
+              <h2 id={hid} className="type-title text-nf-ink">{title}</h2>
+              {subtitle && <p className="type-bl2 mt-2 text-nf-muted lg:type-bl1">{subtitle}</p>}
             </div>
             {action && <div className="shrink-0 pb-0.5">{action}</div>}
           </header>

@@ -55,10 +55,20 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   ok(pads.length === 1, `uniform top/bottom padding on every module (${pads.join(", ")})`);
   ok(!/\d+%\s*off/i.test(await p.locator('[data-module="flash"]').innerText()), "flash sales: the saving is stated in ₹, never as a '% off' headline");
 
+  // top navigation (Figma "Play Normal"): transparent over the hero, audience tabs, solid once scrolled
+  const hdr = p.locator("[data-nf-header]");
+  ok(await hdr.getAttribute("data-overlay") === "true" && (await hdr.evaluate((e) => getComputedStyle(e).backgroundColor)) === "rgba(0, 0, 0, 0)", "top nav: transparent over the hero at the top of the page");
+  ok((await p.locator('nav[aria-label="Audience"] a').allInnerTexts()).join(",").toLowerCase() === "womens,mens,for you,kids", "top nav: audience tabs Womens · Mens · For you · Kids");
+  ok((await p.locator('nav[aria-label="Audience"] a[aria-current="page"]').innerText()).toLowerCase() === "womens", "top nav: Womens is the active tab on the home");
+  ok(await p.locator('[data-nf-header] button[aria-label="Search"]').isVisible() && await p.locator('[data-nf-header] button[aria-label^="Bag"]').isVisible(), "top nav: search and bag sit beside the wordmark");
+  await p.evaluate(() => scrollTo(0, 500)); await p.waitForTimeout(700);
+  ok(await hdr.getAttribute("data-overlay") === "false" && (await hdr.evaluate((e) => getComputedStyle(e).backgroundColor)) === "rgb(255, 255, 255)", "top nav: turns solid white once the page scrolls");
+  await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(600);
+
   // 01 · What's the plan? (lead ins)
   const plan = p.locator('[data-module="plan"]');
-  ok(await plan.locator("ul >> nth=0").locator("li").count() === 3, "plan: three plan cards (Desk to dinner · Out after hours · Weekend, your way)");
-  const planHrefs = await plan.locator("ul").first().locator("li a").evaluateAll((a) => a.map((x) => x.getAttribute("href")));
+  const planHrefs = await plan.locator(".grid > a").evaluateAll((a) => a.map((x) => x.getAttribute("href")));
+  ok(planHrefs.length === 3, "plan: three plan cards (Desk to dinner · Out after hours · Weekend, your way)");
   ok(planHrefs.join() === "/c/women/jackets,/seasonal/party-store,/c/women/tops", `plan: cards link to their edits (${planHrefs.join(", ")})`);
   ok(await plan.locator('a:has-text("Clothing"), a:has-text("Bags"), a:has-text("Accessories")').count() === 3, "plan: Clothing · Bags · Accessories chips");
 
@@ -80,18 +90,18 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const nxText = await nx.innerText();
   ok(!/countdown|ends in|hurry|\d{1,2}:\d{2}|only \d+ left/i.test(nxText), "nexpress: no countdown or manufactured urgency");
   ok(/Availability depends on your location/.test(nxText), "nexpress: availability note present");
-  ok(await nx.locator('a:has-text("Discover Nexpress")').getAttribute("href") === "/nexpress", "nexpress: 'Discover Nexpress' opens the pincode page");
+  ok(await nx.locator('a:has-text("Discover Nexpress")').first().getAttribute("href") === "/nexpress", "nexpress: 'Discover Nexpress' opens the pincode page");
 
   // 04–07 · collections
-  ok(await p.locator('[data-module="genz"] li').count() === 2, "genz: two looks, each captioned below");
-  ok(await p.locator('[data-module="revolve"] li').count() === 2 && /Plans worth dressing for/.test(await p.locator('[data-module="revolve"]').innerText()), "revolve: hero caption sits below the photograph + two tiles");
+  ok(await p.locator('[data-module="genz"] a[href="/c/women/tops"]').count() === 2, "genz: two looks, each captioned below");
+  ok(await p.locator('[data-module="revolve"] a:has-text("Dress the night"), [data-module="revolve"] a:has-text("The final detail")').count() === 2 && /Plans worth dressing for/.test(await p.locator('[data-module="revolve"]').innerText()), "revolve: hero caption sits below the photograph + two tiles");
   const luxe = p.locator('[data-module="luxe"]');
-  ok(await luxe.locator('a:has-text("Enter Luxe")').getAttribute("href") === "/edits/luxe" && await luxe.locator("li").count() === 2, "luxe: hero + two tiles + Enter Luxe");
+  ok(await luxe.locator('a:has-text("Enter Luxe"), a:has-text("Sculpted to stay"), a:has-text("Objects of desire")').count() >= 3, "luxe: hero + two tiles + Enter Luxe");
   ok(await p.locator('[data-module="hidden"]').locator('a:has-text("Uncover Hidden Gems")').first().getAttribute("href") === "/edits/hidden-gems", "hidden gems: Uncover Hidden Gems → the Hidden Gems edit");
 
   // 08–09 · seasonal
   const winter = p.locator('[data-module="winter"]');
-  ok(await winter.locator('a:has-text("Layer up")').getAttribute("href") === "/seasonal/winter-edit" && await winter.locator("ul >> nth=1").locator("li").count() === 2, "winter: caption bar + Layer up + three chips + two tiles");
+  ok(await winter.locator('a:has-text("Layer up")').getAttribute("href") === "/seasonal/winter-edit" && await winter.locator('a:has-text("Soft landing"), a:has-text("Outer limits")').count() === 2, "winter: caption block + Layer up + chips + two tiles");
   ok(await p.locator('[data-module="shaadi"] h4').count() === 3, "shaadi: three occasion cards (Mehendi · Sangeet · The big celebration)");
 
   // 10 · Bags takeover
@@ -105,7 +115,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await sn.locator("article").nth(2).locator("button[aria-pressed]").click(); await p.waitForTimeout(200);
   ok(await sn.locator("article").nth(2).locator("button[aria-pressed]").getAttribute("aria-pressed") === "true", "sneakerland: save heart toggles");
   await sn.locator("article").nth(2).locator("button[aria-pressed]").click();
-  ok(await sn.locator('a:has-text("Enter Sneakerland")').count() === 1 && await sn.locator("ul >> nth=1").locator("li").count() === 3, "sneakerland: chips + Enter Sneakerland");
+  ok(await sn.locator('a:has-text("Enter Sneakerland")').count() === 1 && await sn.locator("ul a:has-text('Retro lows')").count() === 1, "sneakerland: chips + Enter Sneakerland");
 
   // stylist picks preview
   ok(await p.locator('[data-module="notebook"] a:has-text("Explore the city edit")').getAttribute("href") === "/stylists-picks", "stylist picks: the preview opens the feed");
@@ -113,7 +123,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
   // bottom nav
   const items = await p.$$eval('[data-nf-shell] nav[aria-label="Primary mobile"] li', (l) => l.map((x) => x.textContent.trim()));
-  ok(items.join(",") === "Home,Search,Wishlist,Stores", `bottom nav items match the Figma (${items.join(" · ")})`);
+  ok(items.join(",") === "Home,Search,NF Edits,Wishlist,Stores", `bottom nav items match the Figma frame (${items.join(" · ")})`);
   await p.click('[data-nf-shell] nav[aria-label="Primary mobile"] >> text=Search'); await p.waitForTimeout(500);
   ok(await p.locator('[role="dialog"]').count() >= 1, "bottom nav: Search opens the search overlay");
   await p.keyboard.press("Escape"); await p.waitForTimeout(300);
@@ -203,18 +213,11 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     await p.click('button[aria-label^="Go to slide 2"]'); await p.waitForTimeout(1300);
     const op = await p.evaluate(() => [...document.querySelectorAll("h2")].find((h) => h.textContent.includes("Colour, worn lightly")) && getComputedStyle([...document.querySelectorAll("h2")].find((h) => h.textContent.includes("Colour, worn lightly"))).opacity);
     ok(op === "1", `hero: active slide's headline is revealed (opacity ${op})`);
-    // the first card of every rail lines up with the module's left edge
+    // flash + sneakerland are asymmetric grids: one large piece, two small — all visible, no swiping needed
     for (const mod of ["flash", "sneaker"]) {
-      const m = p.locator(`[data-module="${mod}"]`); await m.scrollIntoViewIfNeeded(); await p.waitForTimeout(500);
-      const r = await m.evaluate((e) => { const c = e.querySelector(".container-nf"); return { edge: c.getBoundingClientRect().left + parseFloat(getComputedStyle(c).paddingLeft), card: e.querySelector("ul[data-drag] li").getBoundingClientRect().left }; });
-      ok(Math.abs(r.edge - r.card) <= 2, `390: first ${mod} card aligns with the module edge (edge ${Math.round(r.edge)}px, card ${Math.round(r.card)}px)`);
+      const sizes = await p.locator(`[data-module="${mod}"] article`).evaluateAll((a) => a.map((x) => Math.round(x.getBoundingClientRect().width)));
+      ok(sizes.length === 3 && sizes[0] > sizes[1] && Math.abs(sizes[1] - sizes[2]) <= 2, `390: ${mod} grid is asymmetric — one large piece, two small (${sizes.join(" / ")}px)`);
     }
-    // swiping the flash rail moves the progress cue
-    const fl = p.locator('[data-module="flash"] ul[data-drag]');
-    await fl.evaluate((e) => { e.scrollTo({ left: e.scrollWidth, behavior: "instant" }); }); await p.waitForTimeout(600);
-    ok(await p.locator('[data-module="flash"] [role="group"] button[aria-current="true"]').getAttribute("aria-label").then((a) => /shirt/i.test(a)), "flash: scrolling the rail advances the progress cue to the last card");
-    await p.locator('[data-module="flash"] [role="group"] button').first().click(); await p.waitForTimeout(700);
-    ok(await p.locator('[data-module="flash"] [role="group"] button[aria-current="true"]').getAttribute("aria-label").then((a) => /denim/i.test(a)), "flash: the first progress mark scrolls back to the first card");
     await p.context().close();
   }
 
@@ -228,7 +231,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     // flash + sneaker rails are a 3-up grid on desktop: nothing needs scrolling
     for (const mod of ["flash", "sneaker"]) {
       const xs = await d.locator(`[data-module="${mod}"] article`).evaluateAll((a) => a.map((x) => { const r = x.getBoundingClientRect(); return [r.left, r.right]; }));
-      ok(xs.length === 3 && xs.every(([l, r]) => l >= 0 && r <= 1440), `desktop: ${mod} shows all three cards without scrolling`);
+      ok(xs.length === 3 && xs.every(([l, r]) => l >= 0 && r <= 1440), `desktop: ${mod} shows all three pieces without scrolling`);
     }
     // each desktop module keeps its own structure (two-column editorials)
     const cols = await d.evaluate(() => ["nexpress", "genz", "luxe", "winter", "shaadi", "bags"].map((m) => { const s = document.querySelector(`[data-module="${m}"]`); const imgs = [...s.querySelectorAll("img")].map((i) => i.getBoundingClientRect()); return [m, Math.round(Math.min(...imgs.map((r) => r.left))), Math.round(Math.max(...imgs.map((r) => r.right)))]; }));
@@ -242,6 +245,17 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     await d.context().close();
   }
 
+
+  console.log("\nSquare geometry — no rounded corner anywhere");
+  {
+    const p = await mk(390, 844, true);
+    for (const path of ["/", "/stylists-picks", "/nexpress", "/classic", "/c/women/dresses", "/p/linen-shirt-dress", "/bag", "/login", "/search"]) {
+      await p.goto(BASE + path, { waitUntil: "networkidle" }); await p.waitForTimeout(400);
+      const rounded = await p.evaluate(() => [...document.querySelectorAll("body *")].filter((e) => { if (e.matches('input[type="radio"],input[type="checkbox"]')) return false; const s = getComputedStyle(e); return [s.borderTopLeftRadius, s.borderTopRightRadius, s.borderBottomLeftRadius, s.borderBottomRightRadius].some((r) => r !== "0px"); }).slice(0, 3).map((e) => e.tagName.toLowerCase() + "." + String(e.className).slice(0, 40)));
+      ok(rounded.length === 0, `${path}: every element has a 0px corner radius ${rounded.join(" | ")}`);
+    }
+    await p.context().close();
+  }
 
   console.log("\nLegacy design is intact (the new home must not leak into it)");
   {

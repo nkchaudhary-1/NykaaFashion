@@ -53,7 +53,7 @@ function Hero() {
       <div ref={ref} {...handlers} onScroll={onScroll} data-drag aria-live={playing ? "off" : "polite"} className={cn("relative scrollbar-none flex overflow-x-auto select-none", dragging ? "cursor-grabbing" : "snap-x snap-mandatory lg:cursor-grab")}>
         {HERO_SLIDES.map((s, i) => (
           <article key={s.id} aria-roledescription="slide" aria-label={`${i + 1} of ${HERO_SLIDES.length}: ${s.title}`} className="w-full shrink-0 snap-start lg:grid lg:grid-cols-12">
-            <Link href={s.href} tabIndex={-1} aria-hidden draggable={false} className="nf-s-hero-img relative block h-[clamp(152px,25svh,248px)] overflow-hidden md:h-[clamp(240px,34vw,360px)] lg:order-2 lg:col-span-8 lg:h-auto lg:min-h-[440px]">
+            <Link href={s.href} tabIndex={-1} aria-hidden draggable={false} className="nf-s-hero-img relative block h-[clamp(232px,32svh,330px)] overflow-hidden md:h-[clamp(300px,40vw,420px)] lg:order-2 lg:col-span-8 lg:h-auto lg:min-h-[440px]">
               <motion.div style={{ y }} className="absolute inset-0 scale-[1.12]">
                 <Img imgKey={s.img} alt="" sizes={SIZES.full} load={i === 0 ? "preload" : undefined} position={s.position} fillParent imgClassName={cn("transition-transform duration-[1600ms] ease-editorial motion-reduce:transition-none", index === i ? "scale-100" : "scale-[1.05]")} />
               </motion.div>
