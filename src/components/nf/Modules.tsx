@@ -2,14 +2,14 @@
 import Link from "next/link";
 import { ArrowUpRight, Eye } from "lucide-react";
 import { SaveButton } from "@/components/product/SaveButton";
-import { Img, SIZES } from "@/components/ui/Img";
+import { Img, SIZES } from "./NfImg";
 import { products } from "@/data/catalog";
+import { nfImage } from "@/lib/nfProduct";
 import { GUIDES, LUXE, NEXPRESS, PHOTOGRAPHED_IDS, SPOTLIGHTS, TRENDING } from "@/data/nf-home";
 import type { Product } from "@/data/types";
 import { cn } from "@/lib/cn";
 import { setUI } from "@/stores/ui";
 import { inr } from "@/lib/format";
-import { heroImage } from "@/data/catalog";
 import { EditorialLink, ModuleSection, Scrim } from "./primitives";
 import { useCarousel } from "./useCarousel";
 
@@ -97,12 +97,10 @@ export function PriceDifference() {
               {/* Image link is a pointer convenience (aria-hidden); the text link below is the one announced. Save / quick view sit beside it, not inside it. */}
               <div className="relative aspect-[2/3] overflow-hidden bg-nf-warm lg:aspect-[4/5]">
                 <Link href={`/p/${p.slug}`} aria-hidden tabIndex={-1} draggable={false} className="absolute inset-0 block">
-                  <Img imgKey={heroImage(p)} alt="" sizes="(min-width:1024px) 280px, (min-width:768px) 220px, 32vw" position="50% 22%" load={i === 0 ? "eager" : undefined} fillParent />
-                  {p.variants[0].images[1] && (
-                    <span className="absolute inset-0 block opacity-0 transition-opacity duration-500 ease-editorial [@media(hover:hover)]:group-hover/card:opacity-100">
-                      <Img imgKey={p.variants[0].images[1]} alt="" sizes="(min-width:1024px) 280px, 220px" position="50% 22%" fillParent />
-                    </span>
-                  )}
+                  <Img imgKey={nfImage(p, "front")} alt="" sizes="(min-width:1024px) 280px, (min-width:768px) 220px, 32vw" position="50% 22%" load={i === 0 ? "eager" : undefined} fillParent />
+                  <span className="absolute inset-0 block opacity-0 transition-opacity duration-500 ease-editorial [@media(hover:hover)]:group-hover/card:opacity-100">
+                    <Img imgKey={nfImage(p, "alt")} alt="" sizes="(min-width:1024px) 280px, 220px" position="50% 22%" fillParent />
+                  </span>
                 </Link>
                 <SaveButton product={p} source="splurge" className="absolute right-1.5 top-1.5 hidden md:inline-flex" />
                 <button type="button" aria-label={`Quick view ${p.name}`} onClick={() => setUI({ quickView: { productId: p.id, variant: 0 } })} className="absolute inset-x-2 bottom-2 hidden h-10 translate-y-2 items-center justify-center gap-2 bg-white/95 text-nf-ink opacity-0 shadow-sm backdrop-blur transition-[opacity,transform,background-color] duration-300 ease-editorial hover:bg-white focus-visible:translate-y-0 focus-visible:opacity-100 group-hover/card:translate-y-0 group-hover/card:opacity-100 lg:flex type-label-sm">

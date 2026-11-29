@@ -16,11 +16,7 @@ export type EventName =
   | "personalized_rail_click"
   | "checkout_step"
   | "order_placed"
-  | "notify_me"
-  | "look_save"
-  | "look_add"
-  | "season_switch"
-  | "nexpress_check";
+  | "notify_me";
 
 export interface TrackedEvent {
   id: number;

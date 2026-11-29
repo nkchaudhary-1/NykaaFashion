@@ -16,7 +16,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     await p.goto(BASE + "/", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
     const m = await p.evaluate(() => {
       const r = (s) => document.querySelector(s)?.getBoundingClientRect();
-      const hero = r('[aria-roledescription="carousel"]'), lead = r('[data-module="lead-ins"]'), strip = [...document.querySelectorAll('a[href="/offers"]')].find((a) => /A little extra/i.test(a.textContent))?.getBoundingClientRect(), nav = r('nav[aria-label="Primary mobile"]');
+      const hero = r('[aria-roledescription="carousel"]'), lead = r('[data-module="lead-ins"]'), strip = [...document.querySelectorAll('a[href="/offers"]')].find((a) => /A little extra/i.test(a.textContent))?.getBoundingClientRect(), nav = r('[data-nf-shell] nav[aria-label="Primary mobile"]');
       return { heroB: hero.bottom, leadB: lead.bottom, stripT: strip.top, stripB: strip.bottom, navT: nav.top, vh: innerHeight };
     });
     ok(m.heroB <= m.navT && m.leadB <= m.navT + 2, `${w}×${h}: hero and L2 lead-ins sit above the bottom nav (hero ends ${Math.round(m.heroB)}, lead-ins end ${Math.round(m.leadB)}, nav top ${Math.round(m.navT)})`);
@@ -73,26 +73,30 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   ok(await p.locator('[role="dialog"]').count() === 0, "sheet: Escape closes it");
 
   // bottom nav
-  const items = await p.$$eval('nav[aria-label="Primary mobile"] li', (l) => l.map((x) => x.textContent.trim()));
+  const items = await p.$$eval('[data-nf-shell] nav[aria-label="Primary mobile"] li', (l) => l.map((x) => x.textContent.trim()));
   ok(items.join(",") === "Home,Search,Wishlist,Stores", `bottom nav items match the Figma (${items.join(" · ")})`);
-  await p.click('nav[aria-label="Primary mobile"] >> text=Search'); await p.waitForTimeout(500);
+  await p.click('[data-nf-shell] nav[aria-label="Primary mobile"] >> text=Search'); await p.waitForTimeout(500);
   ok(await p.locator('[role="dialog"]').count() >= 1, "bottom nav: Search opens the search overlay");
   await p.keyboard.press("Escape"); await p.waitForTimeout(300);
-  await p.click('nav[aria-label="Primary mobile"] >> text=Stores'); await p.waitForURL("**/brands"); ok(true, "bottom nav: Stores → /brands");
-  await p.click('nav[aria-label="Primary mobile"] >> text=Wishlist'); await p.waitForURL("**/wishlist"); ok(true, "bottom nav: Wishlist → /wishlist");
-  await p.click('nav[aria-label="Primary mobile"] >> text=Home'); await p.waitForURL(BASE + "/"); ok(true, "bottom nav: Home → /");
+  await p.click('[data-nf-shell] nav[aria-label="Primary mobile"] >> text=Stores'); await p.waitForURL("**/brands"); ok(true, "bottom nav: Stores → /brands");
+  // /brands is a legacy page: its own header + bottom nav must be back (Next keeps the previous route alive, hidden — the chrome swap must release)
+  await p.waitForTimeout(700);
+  ok(await p.locator('[data-legacy-chrome] header').first().isVisible(), "leaving the new home: the legacy header is visible again on /brands");
+  ok(await p.locator('[data-nf-shell] nav[aria-label="Primary mobile"]').first().isVisible() === false, "leaving the new home: the new shell is not painted on a legacy page");
+  await p.goBack(); await p.waitForURL(BASE + "/"); await p.waitForTimeout(500);
+  ok(await p.locator('[data-nf-shell] nav[aria-label="Primary mobile"]').first().isVisible() && !(await p.locator('[data-legacy-chrome] header').first().isVisible()), "back on the new home: new chrome shown, legacy chrome hidden again");
+  await p.click('[data-nf-shell] nav[aria-label="Primary mobile"] >> text=Wishlist'); await p.waitForURL("**/wishlist"); ok(true, "bottom nav: Wishlist → /wishlist");
+  await p.goto(BASE + "/stylists-picks", { waitUntil: "networkidle" });
+  await p.click('[data-nf-shell] nav[aria-label="Primary mobile"] >> text=Home'); await p.waitForURL(BASE + "/"); ok(true, "bottom nav: Home → /");
   ok(await p.locator('button[aria-label="Open menu"]').count() === 1, "header: menu button present on phones (categories stay reachable)");
 
-  // shuffle: driven through the real Prototype-panel control
-  await p.goto(BASE + "/", { waitUntil: "networkidle" });
+  // shuffle: the footer control on the new home
+  await p.goto(BASE + "/", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
   const before = await p.$$eval("[data-module]", (e) => e.map((x) => x.getAttribute("data-module")).join());
-  await p.goto(BASE + "/prototype", { waitUntil: "networkidle" });
-  await p.click('button:has-text("Open prototype controls")'); await p.waitForTimeout(500);
-  await p.click('button:has-text("Shuffle")'); await p.waitForTimeout(300);
-  await p.keyboard.press("Escape");
-  await p.goto(BASE + "/", { waitUntil: "networkidle" }); await p.waitForTimeout(600);
+  const shuffleBtn = p.locator('[data-nf-shell] footer button:has-text("Shuffle home modules")');
+  await shuffleBtn.scrollIntoViewIfNeeded(); await shuffleBtn.click(); await p.waitForTimeout(900);
   const after = await p.$$eval("[data-module]", (e) => e.map((x) => x.getAttribute("data-module")).join());
-  ok(before !== after && before.split(",").sort().join() === after.split(",").sort().join(), "shuffle (Prototype panel): order changes, same modules");
+  ok(before !== after && before.split(",").sort().join() === after.split(",").sort().join(), "shuffle (footer control): order changes, same modules");
   const pads = await p.$$eval("section[data-module]:not([data-module='lead-ins'])", (e) => [...new Set(e.map((x) => getComputedStyle(x).paddingTop + "/" + getComputedStyle(x).paddingBottom))]);
   ok(pads.length === 1, `uniform module padding after shuffle (${pads.join(", ")})`);
   await p.context().close();
@@ -128,7 +132,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   console.log("\nDesktop (1440×900)");
   const d = await mk(1440, 900, false);
   await d.goto(BASE + "/", { waitUntil: "networkidle" }); await d.waitForTimeout(500);
-  ok(await d.locator('nav[aria-label="Primary mobile"]').isVisible() === false, "desktop: mobile bottom nav hidden");
+  ok(await d.locator('[data-nf-shell] nav[aria-label="Primary mobile"]').isVisible() === false, "desktop: mobile bottom nav hidden");
   await d.click('button[aria-label="Next slide"]'); await d.waitForTimeout(800);
   ok(await d.getAttribute('button[aria-label^="Go to slide 2"]', "aria-current") === "true", "desktop: hero next arrow advances");
   const sb = await d.$$eval('[data-module="spotlight"] li', (l) => l.length);
@@ -220,6 +224,32 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     ok(bad.length === 0, `link crawl: ${hrefs.length} unique internal links on Home all return 200${bad.length ? " — BROKEN: " + bad.join(", ") : ""}`);
     ok(d.errs.length === 0, `desktop: no console errors during interactions ${d.errs[0] ?? ""}`);
     await d.context().close();
+  }
+
+
+  console.log("\nLegacy design is intact (the new home must not leak into it)");
+  {
+    const p = await mk(390, 844, true);
+    await p.goto(BASE + "/classic", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
+    ok(await p.locator("[data-nf-shell]").count() === 0, "/classic: no new-home shell");
+    ok(/Block-?\s*Print/i.test(await p.locator("h1").first().innerText()), "/classic: the original editorial home renders");
+    ok((await p.$$eval('nav[aria-label="Primary mobile"] li', (l) => l.map((x) => x.textContent.trim()).join(","))) === "Home,Discover,Edits,Shop,Bag", "/classic: original bottom nav (Home · Discover · Edits · Shop · Bag)");
+    ok(await p.evaluate(() => getComputedStyle(document.body).fontFamily.includes("Geist")), "/classic: original typeface (Geist) — Inter does not leak");
+    ok(await p.locator('footer:has-text("Taste, not discount")').count() === 1, "/classic: original footer copy");
+    await p.goto(BASE + "/c/women/dresses", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
+    const src = await p.locator("article img").first().getAttribute("src");
+    ok(/products%2Ftwd-01|products%2F/.test(src ?? "") && !/%2Fnf%2F/.test(src ?? ""), `/c/women/dresses: product cards still use the original catalogue images (${(src ?? "").slice(0, 60)}…)`);
+    ok(await p.locator("[data-nf-shell]").count() === 0, "/c/women/dresses: legacy chrome, no new shell");
+    await p.goto(BASE + "/", { waitUntil: "networkidle" }); await p.waitForTimeout(400);
+    await p.click('[data-nf-shell] a[href="/c/women/dresses"] >> nth=0').catch(() => {}); await p.waitForURL("**/c/women/dresses", { timeout: 8000 }).catch(() => {});
+    await p.waitForTimeout(600);
+    // Next keeps the previous route mounted but hidden, so "gone" means "not painted", not "not in the DOM".
+    const painted = await p.evaluate(() => {
+      const shown = (e) => !!e && getComputedStyle(e).display !== "none" && e.getClientRects().length > 0;
+      return { shell: shown(document.querySelector("[data-nf-shell]")), legacyHeader: shown(document.querySelector("[data-legacy-chrome] header")), legacyFooter: shown(document.querySelector("[data-legacy-chrome] footer")) };
+    });
+    ok(!painted.shell && painted.legacyHeader && painted.legacyFooter, `navigating from the new home to a legacy page restores the legacy header + footer and hides the new shell (${JSON.stringify(painted)})`);
+    await p.context().close();
   }
 
   console.log(`\n${pass} passed, ${fail} failed`);

@@ -31,16 +31,14 @@ interface Props {
   ratio?: string;
   position?: string;
   cover?: boolean;
-  /** fill the nearest positioned ancestor (absolute inset-0) instead of sizing itself by aspect ratio */
-  fillParent?: boolean;
 }
 
 /** Filled image box with an average-colour placeholder (no layout shift, no blank flash). */
-export function Img({ imgKey, alt, sizes, load, className, imgClassName, ratio, position, cover = true, fillParent }: Props) {
+export function Img({ imgKey, alt, sizes, load, className, imgClassName, ratio, position, cover = true }: Props) {
   const [w, h] = imgSize(imgKey);
   const blur = imgBlur(imgKey); // tiny inline preview exists for the large editorial covers only
   return (
-    <div className={cn(fillParent ? "absolute inset-0 overflow-hidden" : "relative overflow-hidden", className)} style={{ backgroundColor: imgAvg(imgKey), aspectRatio: fillParent ? undefined : (ratio ?? `${w}/${h}`) }}>
+    <div className={cn("relative overflow-hidden", className)} style={{ backgroundColor: imgAvg(imgKey), aspectRatio: ratio ?? `${w}/${h}` }}>
       <Image
         src={imgSrc(imgKey)}
         alt={alt}

@@ -1,12 +1,12 @@
 "use client";
 import { Check, Loader2, X } from "lucide-react";
 import { useMemo, useState } from "react";
-import { ProductListing } from "@/components/plp/ProductListing";
+import { NfListing } from "./NfListing";
 import { SimulatedTag } from "@/components/ui/Simulated";
 import { products } from "@/data/catalog";
 import { NEXPRESS_PINCODES } from "@/data/nf-home";
 import { createStore, useStore } from "@/lib/store";
-import { track } from "@/lib/track";
+import { track } from "@/lib/nfTrack";
 import { DestinationHero } from "./DestinationHero";
 
 /** last checked pincode — session-persisted, hydration-safe (same store pattern as the rest of the app) */
@@ -58,7 +58,7 @@ export function NExpressClient() {
         </form>
       </DestinationHero>
       <div className="pt-8 lg:pt-12">
-        <ProductListing pool={pool} scopeKey="nexpress" source="nexpress" />
+        <NfListing pool={pool} source="nexpress" />
       </div>
     </>
   );

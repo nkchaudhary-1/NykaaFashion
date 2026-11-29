@@ -76,7 +76,7 @@ export function LoginFlow() {
         <div className="arch sticky top-[calc(var(--header-h)+24px)] overflow-hidden">
           <Img imgKey="scenes/auth-side" alt="" sizes={SIZES.half} ratio="4/5" load="high" />
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/60 to-transparent p-8 pt-24 text-bone">
-            <p className="display-sm max-w-[16ch]">Your looks, saved for later.</p>
+            <p className="display-sm max-w-[16ch]">Discover by taste, not discount.</p>
           </div>
         </div>
       </div>

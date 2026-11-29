@@ -4,7 +4,7 @@ A responsive-web redesign of Nykaa Fashion's discovery experience, built from [`
 
 > **This is a design prototype.** Products, labels, stories and people are fictional (House of Nykaa label names are used as named in the brief). Checkout, payments, OTP sign-in, orders, tracking, reviews and personalisation are **simulated** and labelled as such. No payment is taken and no order exists.
 
-See [`PROJECT_STATUS.md`](PROJECT_STATUS.md) for milestones, decisions and QA, [`docs/HOME_2027.md`](docs/HOME_2027.md) for the Home 2027 spec, and `/prototype` in the running app for reviewer notes.
+See [`PROJECT_STATUS.md`](PROJECT_STATUS.md) for milestones, decisions and QA, and `/prototype` in the running app for reviewer notes.
 
 ## Stack
 
@@ -38,7 +38,7 @@ node scripts/qa/sweep.cjs <outDir> http://localhost:3100 / /c/women   # scrollin
 
 ```
 src/app/            routes (App Router)
-src/components/     ui/ (kit) · layout/ · product/ · plp/ · nf/ (Home 2027 modules) · home/ (label spotlight) · editorial/ · commerce/ · account/
+src/components/     ui/ (kit) · layout/ · product/ · plp/ · home/ · editorial/ · commerce/ · account/
 src/data/           types · labels · categories · catalog-defs → catalog · edits · stories · scenes · commerce · content
 src/lib/            store · filters · search · recs · pricing · intent helpers · flip · mockApi · a11y
 src/stores/         wishlist/bag · account/orders · intent · checkout · ui/toasts/prefs

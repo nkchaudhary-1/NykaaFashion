@@ -46,8 +46,6 @@ export interface Prefs {
   failNext: boolean;
   /** Prototype control: hide a home module as if it failed to load (PRD §7.5 "Partial") */
   failModule: string | null;
-  /** Prototype control: 0 = intent order, n = seeded shuffle of the home modules (Home 2027) */
-  homeShuffle: number;
   recentSearches: string[];
   savedStories: string[];
   notify: Array<{ productId: string; size?: string; contact: string; at: number }>;
@@ -61,7 +59,6 @@ export const PREFS_INITIAL: Prefs = {
   slowNetwork: false,
   failNext: false,
   failModule: null,
-  homeShuffle: 0,
   recentSearches: [],
   savedStories: [],
   notify: [],

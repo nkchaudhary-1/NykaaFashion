@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { Img, SIZES } from "@/components/ui/Img";
+import { Img, SIZES } from "./NfImg";
 import { Reveal } from "@/components/ui/Reveal";
 import { HERO_SLIDES, LEAD_INS, OFFER_STRIP } from "@/data/nf-home";
 import { usePrefersReducedMotion } from "@/hooks/useMediaQuery";

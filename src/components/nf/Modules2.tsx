@@ -3,20 +3,20 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { useId, useRef, useState } from "react";
-import { Img, SIZES } from "@/components/ui/Img";
-import { ProductCard } from "@/components/product/ProductCard";
-import { Rail } from "@/components/product/Rail";
-import { heroImage, productById } from "@/data/catalog";
+import { Img, SIZES } from "./NfImg";
+import { productById } from "@/data/catalog";
+import { nfImage } from "@/lib/nfProduct";
 import { labelById } from "@/data/labels";
 import { BRAND_WALL, GLOBAL, LOOKS, SEASONS, SEASON_ORDER, type SeasonId } from "@/data/nf-home";
 import { usePrefersReducedMotion } from "@/hooks/useMediaQuery";
 import { cn } from "@/lib/cn";
 import { recentlyViewed } from "@/lib/recs";
-import { track } from "@/lib/track";
+import { track } from "@/lib/nfTrack";
 import { useStore } from "@/lib/store";
 import { useWishlist } from "@/stores/commerce";
 import { intentStore } from "@/stores/intent";
 import { useSavedLooks } from "@/stores/looks";
+import { NfProductTile, ProductRail } from "./NfProductTile";
 import { EditorialLink, ModuleSection, Scrim, TextCta } from "./primitives";
 
 /* ── 7 · Seasonal destination ──────────────────────────────────────────────────────────────────────────────────
@@ -161,13 +161,11 @@ export function RecentlyViewedModule() {
       {all ? (
         <ul className="grid grid-cols-2 gap-x-2 gap-y-6 md:grid-cols-4 md:gap-x-4 lg:gap-x-6">
           {items.map((p) => (
-            <li key={p.id}><ProductCard product={p} source="recently-viewed" sizes={SIZES.card} /></li>
+            <li key={p.id}><NfProductTile product={p} source="recently-viewed" /></li>
           ))}
         </ul>
       ) : (
-        <Rail label="Recently viewed" itemClass="w-[44vw] sm:w-[30vw] lg:w-[20vw] xl:w-[16vw]">
-          {items.map((p) => <ProductCard key={p.id} product={p} source="recently-viewed" sizes={SIZES.rail} />)}
-        </Rail>
+        <ProductRail products={items} label="Recently viewed" source="recently-viewed" />
       )}
     </ModuleSection>
   );
@@ -178,7 +176,7 @@ export function YourCollections() {
   const wish = useWishlist();
   if (!looks.length && !wish.length) return null;
   const lookImgs = looks.map((id) => LOOKS.find((l) => l.id === id)?.img).filter(Boolean).slice(0, 3) as string[];
-  const wishImgs = wish.map((w) => productById[w.productId]).filter(Boolean).slice(0, 3).map((p) => heroImage(p));
+  const wishImgs = wish.map((w) => productById[w.productId]).filter(Boolean).slice(0, 3).map((p) => nfImage(p));
   const tile = (title: string, count: number, imgs: string[], href: string, cut: boolean) => (
     <Link href={href} className="group block bg-nf-warm p-3 transition-colors duration-200 hover:bg-nf-linen md:p-4">
       <div className="flex h-20 items-end gap-1.5 md:h-24">

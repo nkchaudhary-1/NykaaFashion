@@ -3,15 +3,16 @@ import Link from "next/link";
 import { ArrowUpRight, Check, Heart } from "lucide-react";
 import { useState } from "react";
 import { Overlay } from "@/components/ui/Overlay";
-import { Img, SIZES } from "@/components/ui/Img";
-import { heroImage, productById } from "@/data/catalog";
+import { Img, SIZES } from "./NfImg";
+import { productById } from "@/data/catalog";
+import { nfImage } from "@/lib/nfProduct";
 import { labelById } from "@/data/labels";
 import { LOOKS, type Look } from "@/data/nf-home";
 import type { Product } from "@/data/types";
 import { cn } from "@/lib/cn";
 import { addToBagWithFeedback } from "@/lib/actions";
 import { inr } from "@/lib/format";
-import { track } from "@/lib/track";
+import { track } from "@/lib/nfTrack";
 import { stockFor } from "@/stores/commerce";
 import { toggleLook, useIsLookSaved } from "@/stores/looks";
 import { EditorialLink, ModuleSection } from "./primitives";
@@ -93,7 +94,7 @@ function SheetBody({ look, onClose }: { look: Look; onClose: () => void }) {
             <li key={p.id} className="py-4">
               <div className="flex gap-3">
                 <Link href={`/p/${p.slug}`} onClick={onClose} className="relative block aspect-[4/5] w-20 shrink-0 overflow-hidden bg-nf-warm">
-                  <Img imgKey={heroImage(p)} alt="" sizes="80px" fillParent />
+                  <Img imgKey={nfImage(p)} alt="" sizes="80px" fillParent />
                 </Link>
                 <div className="min-w-0 flex-1">
                   <p className="type-bs1 text-nf-muted">{labelById[p.labelId].name}</p>

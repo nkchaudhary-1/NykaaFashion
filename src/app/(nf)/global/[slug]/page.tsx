@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { DestinationHero } from "@/components/nf/DestinationHero";
-import { ProductListing } from "@/components/plp/ProductListing";
+import { NfListing } from "@/components/nf/NfListing";
 import { GridSkeleton } from "@/components/ui/Skeleton";
 import { ListingPageSkeleton } from "@/components/ui/PageSkeletons";
 import { COLLECTIONS } from "@/data/nf-home";
@@ -41,7 +41,7 @@ async function GlobalContent({ params }: Pick<PageProps<"/global/[slug]">, "para
       <DestinationHero eyebrow={c.eyebrow} title={c.title} lede={c.lede} img={c.img} position={c.position} alt={c.alt} crumbs={[{ name: c.eyebrow }]} />
       <div className="pt-8 lg:pt-12">
         <Suspense fallback={<div className="container-x"><GridSkeleton count={8} /></div>}>
-          <ProductListing pool={pool} scopeKey={`global:${c.slug}`} source={`global:${c.slug}`} />
+          <NfListing pool={pool} source={`global:${c.slug}`} />
         </Suspense>
       </div>
     </>

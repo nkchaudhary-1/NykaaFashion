@@ -2,13 +2,12 @@
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, RefreshCw, WifiOff } from "lucide-react";
 import { useId, useRef, useState } from "react";
-import { ProductCard } from "@/components/product/ProductCard";
-import { SIZES } from "@/components/ui/Img";
+import { NfProductTile } from "./NfProductTile";
 import { productById } from "@/data/catalog";
 import { PLAN } from "@/data/nf-home";
 import { cn } from "@/lib/cn";
 import { useMockQuery } from "@/lib/mockApi";
-import { track } from "@/lib/track";
+import { track } from "@/lib/nfTrack";
 import { EditorialLink, ModuleSection } from "./primitives";
 import { useCarousel } from "./useCarousel";
 
@@ -109,7 +108,7 @@ export function PlanSwitchboard() {
             >
               {items.map((p, i) => (
                 <li key={p.id} className={itemClass}>
-                  <ProductCard product={p} source={`plan:${id}`} sizes={SIZES.rail} load={i < 2 ? "eager" : undefined} />
+                  <NfProductTile product={p} source={`plan:${id}`} load={i < 2 ? "eager" : undefined} />
                 </li>
               ))}
             </motion.ul>

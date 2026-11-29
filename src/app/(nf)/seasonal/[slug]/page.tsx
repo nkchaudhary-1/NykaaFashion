@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Suspense } from "react";
 import { DestinationHero } from "@/components/nf/DestinationHero";
-import { ProductListing } from "@/components/plp/ProductListing";
+import { NfListing } from "@/components/nf/NfListing";
 import { GridSkeleton } from "@/components/ui/Skeleton";
 import { ListingPageSkeleton } from "@/components/ui/PageSkeletons";
 import { SEASONS, SEASON_ORDER, type Season } from "@/data/nf-home";
@@ -51,7 +51,7 @@ async function SeasonalContent({ params }: Pick<PageProps<"/seasonal/[slug]">, "
       </DestinationHero>
       <div className="pt-8 lg:pt-12">
         <Suspense fallback={<div className="container-x"><GridSkeleton count={8} /></div>}>
-          <ProductListing pool={pool} scopeKey={`season:${s.id}`} source={`season:${s.id}`} />
+          <NfListing pool={pool} source={`season:${s.id}`} />
         </Suspense>
       </div>
     </>

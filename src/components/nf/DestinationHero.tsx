@@ -1,5 +1,5 @@
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
-import { Img, SIZES } from "@/components/ui/Img";
+import { Img, SIZES } from "./NfImg";
 import type { ReactNode } from "react";
 
 /** Shared hero for destination pages (seasonal, global, NExpress): image beside the title on desktop, stacked on phones.

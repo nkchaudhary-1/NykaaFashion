@@ -16,7 +16,7 @@ const must = (cond, msg) => { if (!cond) throw new Error(msg); };
   const insideDialog = () => page.evaluate(() => !!document.activeElement?.closest('[role="dialog"]'));
 
   console.log("\nKeyboard checks — desktop");
-  await page.goto(BASE + "/", { waitUntil: "networkidle" });
+  await page.goto(BASE + "/classic", { waitUntil: "networkidle" });
 
   await step("First Tab stop is the skip link; Enter moves focus to <main>", async () => {
     await page.keyboard.press("Tab");
@@ -99,7 +99,7 @@ const must = (cond, msg) => { if (!cond) throw new Error(msg); };
   await step("Reduced motion: scroll-reveal content is shown immediately (nothing left hidden)", async () => {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
     const p = await ctx.newPage();
-    await p.goto(BASE + "/", { waitUntil: "networkidle" });
+    await p.goto(BASE + "/classic", { waitUntil: "networkidle" });
     await p.waitForTimeout(1200);
     const hidden = await p.evaluate(() => document.querySelectorAll("main [style*='opacity: 0']").length);
     must(hidden === 0, `${hidden} elements still hidden under reduced motion`);

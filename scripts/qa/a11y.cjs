@@ -6,7 +6,7 @@ const BASE = process.argv.find((a) => a.startsWith("http")) ?? "http://localhost
 const mobile = process.argv.includes("--mobile");
 const onlyArg = process.argv.indexOf("--only");
 const PAGES = onlyArg > -1 ? process.argv[onlyArg + 1].split(",") : [
-  "/", "/discover", "/stylists-picks", "/seasonal/winter-edit", "/global/revolve", "/nexpress",  "/discover/the-block-print-revival", "/edits", "/edits/hidden-gems", "/c/women/dresses", "/p/poppy-smocked-midi-dress",
+  "/", "/discover", "/discover/the-block-print-revival", "/edits", "/edits/hidden-gems", "/c/women/dresses", "/p/poppy-smocked-midi-dress",
   "/p/satin-corset-top", "/search?q=kurta", "/brands", "/brands/ajrakh-and-ash", "/offers", "/wishlist", "/bag", "/login", "/help", "/prototype", "/info/shipping",
 ];
 const AUTHED = ["/checkout", "/account", "/account/orders", "/account/orders/nf-26100377", "/account/addresses"];

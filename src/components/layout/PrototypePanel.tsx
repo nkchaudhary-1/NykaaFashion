@@ -9,8 +9,7 @@ import { SimulatedTag } from "@/components/ui/Simulated";
 import { categoryById } from "@/data/categories";
 import { editById } from "@/data/edits";
 import { labelById } from "@/data/labels";
-import { MODE_COPY } from "@/lib/home";
-import { NF_MODULES } from "@/lib/home2027";
+import { HOME_MODULES, MODE_COPY } from "@/lib/home";
 import { fmtDateTime } from "@/lib/format";
 import { resetAllStores, useStore } from "@/lib/store";
 import { eventsStore } from "@/lib/track";
@@ -124,18 +123,10 @@ function SimulateSection() {
       <Switch label="Fail the next request" hint="Product lists and search show an inline error with retry." checked={prefs.failNext} onChange={(v) => setPrefs({ failNext: v })} />
       <Select label="Hide a home module (partial failure)" value={prefs.failModule ?? ""} onChange={(e) => setPrefs({ failModule: e.target.value || null })} fieldClassName="pt-3">
         <option value="">None — all modules load</option>
-        {NF_MODULES.map((m) => (
+        {HOME_MODULES.map((m) => (
           <option key={m.id} value={m.id}>{m.name}</option>
         ))}
       </Select>
-      <div className="pt-4">
-        <p className="text-[13px] font-medium text-ink">Reorder home modules</p>
-        <p className="mt-0.5 text-[12.5px] leading-snug text-ink-3">After the first scroll every module is self-contained, so any order holds together. Reshuffle to check spacing and surface contrast.</p>
-        <div className="mt-2 flex gap-2">
-          <Button size="sm" variant="secondary" onClick={() => setPrefs({ homeShuffle: (prefs.homeShuffle ?? 0) + 1 })}>Shuffle</Button>
-          <Button size="sm" variant="ghost" disabled={!prefs.homeShuffle} onClick={() => setPrefs({ homeShuffle: 0 })}>Back to intent order</Button>
-        </div>
-      </div>
     </section>
   );
 }

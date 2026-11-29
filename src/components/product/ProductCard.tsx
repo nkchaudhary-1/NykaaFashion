@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { Eye } from "lucide-react";
 import { useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from "react";
+import { Badge } from "@/components/ui/Badge";
 import { Img, SIZES, type LoadHint } from "@/components/ui/Img";
 import { Price } from "@/components/ui/Price";
 import { labelById } from "@/data/labels";
@@ -84,6 +85,12 @@ export function ProductCard({ product: p, load, source = "grid", variant = 0, si
           )}
         </Link>
 
+        {/* status — text labels, never colour alone */}
+        <div className="pointer-events-none absolute left-2 top-2 flex flex-col items-start gap-1">
+          {p.soldOut ? <Badge tone="ink">Sold out</Badge> : p.isNew ? <Badge tone="light">New</Badge> : null}
+          {p.responsible && !p.soldOut && <Badge tone="emerald">Responsible</Badge>}
+        </div>
+
         {/* touch shot dots */}
         {hasAlt && (
           <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-2 flex justify-center gap-1 [@media(hover:hover)]:hidden">
@@ -108,23 +115,9 @@ export function ProductCard({ product: p, load, source = "grid", variant = 0, si
       </div>
 
       <Link href={`/p/${p.slug}`} draggable={false} onClick={open} className="flex flex-1 flex-col pt-3 outline-offset-4">
-        {/* One quiet line: brand on the left, status (text, never colour alone) on the right — nothing floats over the photograph. */}
-        <p className="type-bs1 flex items-baseline justify-between gap-2 text-nf-muted">
-          <span className="truncate">{label.name}</span>
-          {(p.soldOut || p.isNew || p.responsible) && (
-            <span className="type-label-sm shrink-0">
-              {p.soldOut ? <span className="text-nf-muted">Sold out</span> : (
-                <>
-                  {p.isNew && <span className="text-nf-ink">New</span>}
-                  {p.isNew && p.responsible && <span aria-hidden className="mx-1 text-nf-muted">·</span>}
-                  {p.responsible && <span className="text-emerald">Responsible</span>}
-                </>
-              )}
-            </span>
-          )}
-        </p>
-        <h3 className="type-stm2 mt-1 line-clamp-2 text-nf-ink">{p.name}</h3>
-        <div className="mt-auto pt-2">
+        <p className="eyebrow truncate text-ink-3">{p.soldOut && <span className="sr-only">Sold out: </span>}{label.name}</p>
+        <h3 className="mt-1.5 line-clamp-2 text-[14px] font-normal leading-[1.3] text-ink">{p.name}</h3>
+        <div className="mt-auto pt-1.5">
           <Price price={p.price} mrp={p.mrp} size="md" className={cn(p.soldOut && "opacity-60")} />
           <SwatchRow product={p} />
         </div>

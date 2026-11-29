@@ -4,13 +4,13 @@ Nykaa Home 2027 — image pipeline.
 
 Turns the photographs from the Figma library "Nykaa Fashion New Look 2027" (Images page) into the files the app reads:
 
-  1. products   Product-set keys in the library equal catalogue ids, so each photo replaces that product's procedural
-                v1-front, and v1-alt / v1-detail become crops of the same photograph (4:5, 960×1200).
+  1. products   Product-set keys in the library equal catalogue ids. Each photo becomes public/img/nf/p/<id>-front.webp and
+                <id>-alt.webp (a crop of the same photograph), 4:5, 960×1200. The legacy catalogue images are NOT modified.
   2. cutouts    Backgrounds removed with rembg (isnet-general-use) → transparent WebP in public/img/nf/cut-*.
   3. scenes     Wide / portrait editorial images → public/img/nf/<name>.webp (+ tiny blur placeholder).
   4. guides     Tight 4:5 crops used by the Style-guides tiles.
 
-Everything is registered in src/data/generated/image-meta.json (w, h, avg, blur) so <Img> reserves space and shows a
+Everything is registered in src/data/generated/nf-meta.json (w, h, avg, blur) so <Img> reserves space and shows a
 tonal placeholder. Raw downloads are not committed; `--raw` points at a folder of `<set>/NN.jpg` (same numbering as
 MANIFEST below, which records provenance: library set + position).
 
@@ -23,7 +23,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 PUB = ROOT / "public" / "img"
-META = ROOT / "src" / "data" / "generated" / "image-meta.json"
+META = ROOT / "src" / "data" / "generated" / "nf-meta.json"   # Home 2027 only — the legacy image-meta.json is never touched
 
 # ── provenance: library set → {position: catalogue product id} ─────────────────────────────────────────────────
 PRODUCTS = {
@@ -108,24 +108,20 @@ def main():
     ap.add_argument("--only", default="products,cutouts,scenes,guides")
     a = ap.parse_args()
     raw, only = Path(a.raw), set(a.only.split(","))
-    text = META.read_text()
-    meta = json.loads(text)
-    pretty = text.count("\n") > 5
+    text = META.read_text() if META.exists() else "{}"
+    meta = json.loads(text or "{}")
+    pretty = False
     stats = {"products": 0, "cutouts": 0, "scenes": 0, "guides": 0, "skipped": []}
 
     if "products" in only:
         for s, m in PRODUCTS.items():
             for i, pid in m.items():
-                d = PUB / "products" / pid
-                if not d.exists():
-                    stats["skipped"].append(pid); continue
                 im = load(raw, s, i)
                 front = fit45(im)
                 alt = crop(im, 0.80, 0.5, 0.46).resize((960, 1200), Image.LANCZOS)
-                det = crop(im, 0.55 if s != "bags" else 0.6, 0.5, DETAIL_CY.get(s, 0.38)).resize((960, 1200), Image.LANCZOS)
-                for shot, img in (("front", front), ("alt", alt), ("detail", det)):
-                    save(img, d / f"v1-{shot}.webp", q=80)
-                    meta[f"products/{pid}/v1-{shot}"] = {"w": 960, "h": 1200, "avg": avg_hex(img)}
+                for shot, img in (("front", front), ("alt", alt)):
+                    save(img, PUB / "nf" / "p" / f"{pid}-{shot}.webp", q=80)
+                    meta[f"nf/p/{pid}-{shot}"] = {"w": 960, "h": 1200, "avg": avg_hex(img)}
                 stats["products"] += 1
 
     if "cutouts" in only:

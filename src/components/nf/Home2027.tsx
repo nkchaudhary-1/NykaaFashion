@@ -3,7 +3,7 @@ import { LayoutGroup, MotionConfig, motion } from "framer-motion";
 import { useMemo, type ComponentType } from "react";
 import { composeNfHome, type NfModuleId } from "@/lib/home2027";
 import { useIntent } from "@/stores/intent";
-import { usePrefs } from "@/stores/ui";
+import { useNfPrefs } from "@/stores/nfPrefs";
 import { DragCursor } from "./DragCursor";
 import { FirstScroll } from "./FirstScroll";
 import { StylistsNotebook } from "./Looks";
@@ -34,11 +34,10 @@ const REGISTRY: Record<NfModuleId, ComponentType> = {
  */
 export function Home2027() {
   const { mode } = useIntent();
-  const { failModule, homeShuffle } = usePrefs();
-  const order = useMemo(() => composeNfHome(mode, homeShuffle ?? 0).filter((id) => id !== failModule), [mode, homeShuffle, failModule]);
+  const { homeShuffle } = useNfPrefs();
+  const order = useMemo(() => composeNfHome(mode, homeShuffle ?? 0), [mode, homeShuffle]);
   return (
     <MotionConfig reducedMotion="user">
-      <span data-nf-home hidden />
       <h1 className="sr-only">Nykaa Fashion — discover what to wear now</h1>
       <DragCursor />
       <FirstScroll />
