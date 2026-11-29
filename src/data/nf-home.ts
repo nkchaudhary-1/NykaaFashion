@@ -1,9 +1,9 @@
 // Home 2027 content — copy from the Figma Proposed frames, destinations wired to real routes, imagery from the library
 // (see docs/HOME_2027.md). Structured data only: modules read from here, never hard-code copy. Plain erasable TS.
 //
-// Brand note: AACHHO / DUNE / VERO MODA / BIBA… in the Figma are placeholder identities ("replace with approved logos").
-// The prototype's catalogue has its own labels, so spotlights and the brand wall point at those — every tile lands somewhere real.
-// Swapping in a real brand = editing one object below.
+// Home 2027 is composed ONLY of widgets from the Figma Widgets page (NFHP26 · "Homepage continuation — Ordered flow"), modified per the PRD:
+// light uniform surfaces, text below imagery, no sticker tags, ₹ savings, ↗ for editorial entries only, Inter only. Brand names in the Figma
+// (Genz, Revolve, Luxe, Nexpress…) are kept as the widget's own titles; items marked "sample" are illustrative, not catalogue products.
 
 export type SeasonId = "winter" | "party" | "shaadi";
 export type LookTag = "trends" | "occasions" | "festive";
@@ -25,57 +25,6 @@ export const LEAD_INS = {
   ],
 };
 export const OFFER_STRIP = { eyebrow: "A little extra for you", cta: "Explore offers", href: "/offers" };
-
-export const TRENDING = {
-  title: "Styles hot right now",
-  subtitle: "The pieces everyone is wearing",
-  lead: { label: "The new romantics", cta: "Shop the edit", href: "/edits/new-in", img: "nf/cut-trend-lead", alt: "A wine satin slip dress" },
-  side: [
-    { label: "Easy layers", href: "/c/women/knitwear", img: "nf/cut-trend-a", alt: "A stone cardigan layered over a white tee" },
-    { label: "Modern Indian", href: "/c/women/indianwear", img: "nf/cut-trend-b", alt: "An ivory saree with a gold border" },
-  ],
-};
-
-export const GUIDES = {
-  title: "Style guides for every look",
-  subtitle: "Your shortcut to getting dressed",
-  all: { label: "All style guides", href: "/discover" },
-  items: [
-    { label: "The work edit", href: "/c/women/jackets", img: "nf/guide-work", alt: "A grey tailored blazer", position: "50% 30%" },
-    { label: "Weekend ease", href: "/c/women/tops", img: "nf/guide-weekend", alt: "A white tank with light jeans", position: "50% 40%" },
-    { label: "Occasion ready", href: "/edits/festive", img: "nf/guide-occasion", alt: "A gold sequin mini dress", position: "50% 40%" },
-    { label: "The finishing touch", href: "/c/women/bags", img: "nf/guide-finish", alt: "A beaded wine potli bag", position: "50% 50%" },
-  ],
-};
-
-export interface Spotlight { id: string; labelId: string; name: string; descriptor: string; cta: string; href: string; img: string; position: string; alt: string }
-export const SPOTLIGHTS = {
-  title: "Brands in focus",
-  subtitle: "Discover something worth knowing",
-  items: [
-    { id: "ajrakh", labelId: "ajrakh-and-ash", name: "Ajrakh & Ash", descriptor: "Modern · Indian", cta: "Shop", href: "/brands/ajrakh-and-ash", img: "nf/brand-aachho", position: "78% 40%", alt: "A woman in a green kurta and gold-edged dupatta" },
-    { id: "stride", labelId: "stride-lab", name: "Stride Lab", descriptor: "Active · Everyday", cta: "Shop", href: "/brands/stride-lab", img: "nf/brand-dune", position: "70% 45%", alt: "A woman in a yellow dress walking down a sunlit lane" },
-    { id: "haven", labelId: "haven-denim", name: "Haven Denim", descriptor: "Denim · Everyday", cta: "Shop", href: "/brands/haven-denim", img: "nf/brand-haven", position: "50% 40%", alt: "Three friends laughing together in casual separates" },
-  ] satisfies Spotlight[],
-};
-
-export const LUXE = {
-  title: "A world of Luxe",
-  subtitle: "Exceptional labels, thoughtfully curated",
-  edit: { eyebrow: "The Luxe edit", line: "Discover the extraordinary", href: "/edits/luxe", img: "nf/luxe-hero", position: "50% 30%", alt: "A close portrait of a woman in an embroidered ivory kurta with chandelier earrings" },
-  darveys: { name: "Darveys", descriptor: "Designer finds, all in one place", cta: "Explore", href: "/global/darveys" },
-};
-
-export const NEXPRESS = {
-  eyebrow: "NExpress",
-  title: "Good style, sooner.",
-  body: "Explore styles with faster delivery",
-  cta: "Explore",
-  href: "/nexpress",
-  note: "Delivery availability varies by location",
-  img: "nf/cut-nexpress",
-  alt: "A plum satin slip dress",
-};
 
 export interface Season { id: SeasonId; chip: string; eyebrow: string; title: string; heading: string; subtitle: string; img: string; position: string; alt: string; entries: Array<{ label: string; href: string }>; page: { lede: string; categories: string[]; labelIds?: string[] } }
 export const SEASONS: Record<SeasonId, Season> = {
@@ -99,27 +48,6 @@ export const SEASONS: Record<SeasonId, Season> = {
   },
 };
 export const SEASON_ORDER: SeasonId[] = ["winter", "party", "shaadi"];
-
-export const GLOBAL = {
-  title: "A world of good finds",
-  subtitle: "Go beyond the familiar",
-  eyebrow: "The Global edit",
-  headline: "New labels. New perspective.",
-  img: "nf/global-hero", position: "62% 45%", alt: "A couple walking through a sunlit stone lane lined with flowers",
-  note: "Discover fashion from everywhere",
-  links: [
-    { label: "Revolve", href: "/global/revolve" },
-    { label: "Hidden gems", href: "/edits/hidden-gems" },
-    { label: "Global store", href: "/global/global-store" },
-  ],
-};
-
-export const BRAND_WALL = {
-  title: "Find your favourites",
-  subtitle: "Great labels to start with",
-  labelIds: ["twenty-dresses", "haven-denim", "juniper-row", "mira-and-co", "studio-vesper", "stride-lab"],
-  all: { label: "Explore all brands", href: "/brands" },
-};
 
 /** Destination pages that are not edits/categories */
 export interface Collection { slug: string; eyebrow: string; title: string; lede: string; img: string; position: string; alt: string; labelIds?: string[]; flags?: Array<"luxe" | "hiddenGem">; categories?: string[] }
@@ -155,14 +83,157 @@ export const PHOTOGRAPHED_IDS: string[] = [
   "hav-01", "hav-02", "jun-01", "jun-03", "jun-05", "nyk-02", "mau-03", "mir-01", "mir-02", "mir-03", "nyk-03", "loo-04", "mau-02", "noo-03", "hav-03",
 ];
 
-/** "What's the plan?" — occasion switchboard (Figma Widgets · "Personalisation / Tabbed rail"). Photographed, in-stock catalogue pieces only. */
-export interface PlanTab { id: string; label: string; blurb: string; shop: { label: string; href: string }; productIds: string[] }
-export const PLAN = {
-  title: "What’s the plan?",
-  subtitle: "A good outfit starts with a little inspiration",
-  tabs: [
-    { id: "desk", label: "Desk to dinner", blurb: "Sharp shirts. Softer plans.", shop: { label: "Shop the work edit", href: "/c/women/jackets" }, productIds: ["jun-02", "jun-05", "mau-02", "twd-02", "pip-03", "mir-03"] },
-    { id: "night", label: "Out after hours", blurb: "A little shimmer goes a long way.", shop: { label: "Shop party looks", href: "/seasonal/party-store" }, productIds: ["rsv-01", "twd-04", "rsv-03", "mau-01", "rsv-05", "til-03"] },
-    { id: "weekend", label: "Weekend your way", blurb: "Easy denim. Zero dress codes.", shop: { label: "Shop weekend ease", href: "/c/women/tops" }, productIds: ["hav-02", "jun-04", "hav-03", "nyk-01", "hav-01", "nyk-02"] },
-  ] satisfies PlanTab[],
+
+/* ═════════════════════════════════════════════════════════════════════════════════════════════════════════════
+   Widgets page · "04 · Homepage continuation — Ordered flow" (Figma NFHP26). One object per widget, in page order.
+   Images are the photographs exported from those Figma frames (public/img/nf/w, scripts/nf/build-images.py).
+   ═════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
+
+export interface FlowImg { img: string; alt: string; position?: string }
+export interface FlowTile extends FlowImg { label: string; cta: string; href: string }
+/** An illustrative product (not in the catalogue): the Figma widgets show sample items with sample prices. */
+export interface SampleItem extends FlowImg { id: string; edit: string; name: string; price: number; mrp?: number; meta: string; href: string }
+
+/** 01 · Lead ins — "What's the plan?" switchboard */
+export const SWITCHBOARD = {
+  eyebrow: "The style switchboard", title: "What’s the plan?", subtitle: "A good outfit starts with a little inspiration.",
+  cards: [
+    { id: "desk", tone: "bg-nf-sage", eyebrow: "Dress for your day", title: "Desk to dinner", body: "Sharp shirts. Softer plans.", cta: "Workwear", href: "/c/women/jackets", img: "nf/w/plan-desk", position: "50% 30%", alt: "A woman in a white shirt and grey trousers seated in a cane chair" },
+    { id: "night", tone: "bg-nf-blush", eyebrow: "Dress for your day", title: "Out after hours", body: "A little shimmer goes a long way.", cta: "Going out", href: "/seasonal/party-store", img: "nf/w/plan-night", position: "50% 30%", alt: "A woman in a black satin slip dress against a plum backdrop" },
+    { id: "weekend", tone: "bg-nf-linen", eyebrow: "Dress for your day", title: "Weekend, your way", body: "Easy denim. Zero dress codes.", cta: "Off-duty", href: "/c/women/tops", img: "nf/w/plan-weekend", position: "50% 35%", alt: "A woman in a striped tee and wide-leg jeans holding a tan bag" },
+  ],
+  chips: [{ label: "Clothing", href: "/c/women" }, { label: "Bags", href: "/c/women/bags" }, { label: "Accessories", href: "/c/women/jewellery" }],
+};
+
+/** 02 · Flash sales — Price crash. The saving in ₹ leads (PRD); prices are illustrative. */
+export const FLASH = {
+  eyebrow: "Flash finds", note: "Illustrative prices",
+  banner: { eyebrow: "Price crash", title: "Big style. Small(er) prices.", body: "Save ₹1,000 on a ₹2,000 piece. A fresh look, at exactly half the price.", cta: "Explore price crash", href: "/edits/the-offer-edit" },
+  items: [
+    { id: "denim", edit: "The denim edit", name: "Cropped denim jacket", price: 1000, mrp: 2000, meta: "Indigo · XS–XL", href: "/c/women/jackets", img: "nf/w/flash-denim", alt: "A cropped indigo denim jacket on a pink ground" },
+    { id: "tank", edit: "The everyday edit", name: "Ribbed knit tank", price: 600, mrp: 1000, meta: "Ivory · XS–XL", href: "/c/women/tops", img: "nf/w/flash-tank", alt: "An ivory ribbed knit tank on grey linen" },
+    { id: "shirt", edit: "The office edit", name: "Striped cotton shirt", price: 900, mrp: 1500, meta: "Blue · XS–XL", href: "/c/women/tops", img: "nf/w/flash-shirt", alt: "A blue pinstripe cotton shirt on a pink ground" },
+  ] satisfies SampleItem[],
+  all: { label: "View all deals", href: "/edits/the-offer-edit" },
+};
+
+/** 03 · Nexpress discovery — static (no countdown, PRD); availability varies by location */
+export const NEXPRESS_FLOW = {
+  title: "Nexpress", subtitle: "A fresh perspective on your next outfit.", eyebrow: "A discovery edit", explore: { label: "Explore", href: "/nexpress" },
+  hero: { img: "nf/w/nx-hero", position: "50% 20%", alt: "A woman in a blue blazer and white trousers on a city street" } satisfies FlowImg,
+  bag: { img: "nf/w/nx-bag", alt: "A pale blue top-handle bag on a block beside silver earrings" } satisfies FlowImg,
+  mood: { eyebrow: "The mood", title: "Cool tones. Fresh pairings." },
+  chips: [{ label: "Polished layers", href: "/c/women/jackets" }, { label: "Finishing touches", href: "/c/women/bags" }],
+  cta: { label: "Discover Nexpress", href: "/nexpress" },
+  note: "Faster delivery on eligible styles. Availability depends on your location.",
+};
+
+/** 04 · Genz collection */
+export const GENZ = {
+  wordmark: "Genz", tag: "No rules club", eyebrow: "Your feed. Your fit.", title: "Main character? Always.", body: "Clashing colours. Big denim. All you.",
+  tiles: [
+    { img: "nf/w/genz-a", position: "50% 30%", alt: "A woman in a baby-blue tee and wide denim at a graffiti wall", label: "Denim on repeat", cta: "Find your fit", href: "/c/women/tops" },
+    { img: "nf/w/genz-b", position: "50% 30%", alt: "A woman in a lime knit top and hot-pink trousers on an orange backdrop", label: "More is more", cta: "Turn it up", href: "/c/women/tops" },
+  ] satisfies FlowTile[],
+  strip: "Wear it loud · Make it yours",
+  cta: { label: "Explore Genz", href: "/edits/new-in" },
+};
+
+/** 05 · Revolve collection */
+export const REVOLVE = {
+  wordmark: "Revolve", eyebrow: "The after-dark edit", link: { label: "Go somewhere", href: "/global/revolve" },
+  hero: { img: "nf/w/rev-hero", position: "70% 40%", alt: "A woman in a brown satin slip dress on a sunlit terrace by the sea", title: "Plans worth dressing for.", body: "The contemporary mood: fluid silhouettes, golden-hour glamour, a little drama." },
+  tiles: [
+    { img: "nf/w/rev-night", position: "50% 25%", alt: "A woman in a black one-shoulder dress with a high slit", label: "Dress the night", cta: "Evening dressing", href: "/c/women/dresses" },
+    { img: "nf/w/rev-detail", position: "50% 50%", alt: "Black strappy heels, a cream clutch and gold earrings on a stone ledge", label: "The final detail", cta: "Statement accents", href: "/c/women/footwear" },
+  ] satisfies FlowTile[],
+  cta: { label: "Explore Revolve", href: "/global/revolve" },
+};
+
+/** 06 · Luxe collection */
+export const LUXE_FLOW = {
+  eyebrow: "Nykaa Fashion / The considered edit", wordmark: "Luxe", tagline: "Less noise. More presence.",
+  hero: { img: "nf/w/lux-hero", position: "50% 35%", alt: "A woman in an ivory suit seated in a stone archway" } satisfies FlowImg,
+  body: "Beautiful lines. Rich textures. A wardrobe that speaks softly and stays with you.",
+  tiles: [
+    { img: "nf/w/lux-a", position: "50% 30%", alt: "A woman in a black blazer and ivory skirt in a sunlit hall", label: "Sculpted to stay", cta: "Explore silhouettes", href: "/edits/luxe" },
+    { img: "nf/w/lux-b", position: "50% 50%", alt: "A tan top-handle bag beside a gold ornament on a stone block", label: "Objects of desire", cta: "Discover accessories", href: "/c/women/bags" },
+  ] satisfies FlowTile[],
+  cta: { label: "Enter Luxe", href: "/edits/luxe" },
+};
+
+/** 07 · Hidden Gems collection */
+export const HIDDEN = {
+  label: "Hidden gems", side: "Not the usual find", title: "Meet your next ‘where’s that from?’", body: "A new point of view, waiting to be found. Explore the independent spirit.",
+  tiles: [
+    { img: "nf/w/hid-a", position: "50% 30%", alt: "A woman in a rust block-print co-ord against a deep green wall", label: "Print with a pulse", cta: "Meet the print edit", href: "/edits/hidden-gems" },
+    { img: "nf/w/hid-b", position: "50% 50%", alt: "A woven potli bag with gold earrings on a mustard cloth", label: "Small details. Big personality.", cta: "Discover the craft edit", href: "/c/women/bags" },
+  ] satisfies FlowTile[],
+  note: { eyebrow: "A note from the style desk", body: "Look closer: unexpected prints, expressive shapes and details worth talking about." },
+  cta: { label: "Uncover Hidden Gems", href: "/edits/hidden-gems" },
+};
+
+/** 08 · Winter Store */
+export const WINTER = {
+  eyebrow: "The seasonal wardrobe / Winter",
+  hero: { img: "nf/w/win-hero", position: "50% 35%", alt: "A woman in a camel wool coat and scarf in a snowy village" } satisfies FlowImg,
+  caption: { eyebrow: "Texture, on texture", title: "The Winter Store", body: "The art of feeling warm. Coats, knits and all the layers in between.", cta: { label: "Layer up", href: "/seasonal/winter-edit" } },
+  chips: [{ label: "Coats & jackets", href: "/c/women/jackets" }, { label: "Knitwear", href: "/c/women/knitwear" }, { label: "Scarves", href: "/seasonal/winter-edit" }],
+  tiles: [
+    { img: "nf/w/win-knit", position: "50% 50%", alt: "Stacked wool knits in grey, brown and oatmeal", label: "Soft landing", cta: "Discover knits", href: "/c/women/knitwear" },
+    { img: "nf/w/win-coat", position: "50% 30%", alt: "A woman in a long brown coat walking down a city street", label: "Outer limits", cta: "Find your layer", href: "/c/women/jackets" },
+  ] satisfies FlowTile[],
+  note: "Style note: start light, add texture, finish with a statement layer.",
+};
+
+/** 09 · Nykaa Wali Shaadi */
+export const SHAADI = {
+  eyebrow: "One invitation. So many possibilities.",
+  hero: { img: "nf/w/sha-hero", position: "50% 40%", alt: "Two women in a pink lehenga and a green saree among flowers and sandstone arches" } satisfies FlowImg,
+  caption: { eyebrow: "The wedding wardrobe", title: "Nykaa Wali Shaadi", body: "For every ritual, every dance and every “one more photo”.", cta: { label: "Find your celebration look", href: "/seasonal/nykaa-wali-shaadi" } },
+  heading: "Dress for every chapter",
+  cards: [
+    { id: "mehendi", img: "nf/w/sha-mehendi", position: "50% 40%", alt: "A woman in a lime-green lehenga on a flower-draped seat", eyebrow: "The occasion edit", title: "Mehendi mornings", body: "Fresh greens, joyful prints, easy movement.", cta: "Explore mehendi looks", href: "/c/women/indianwear" },
+    { id: "sangeet", img: "nf/w/sha-sangeet", position: "50% 40%", alt: "A woman twirling in a navy embroidered lehenga under string lights", eyebrow: "The occasion edit", title: "Sangeet nights", body: "Shimmer that moves with every beat.", cta: "Explore sangeet looks", href: "/edits/festive" },
+    { id: "big", img: "nf/w/sha-big", position: "50% 40%", alt: "A woman in a red saree standing in a golden archway", eyebrow: "The occasion edit", title: "The big celebration", body: "Sarees, festive sets and finishing touches.", cta: "Explore wedding looks", href: "/seasonal/nykaa-wali-shaadi" },
+  ],
+};
+
+/** 10 · Category takeover — Bags */
+export const BAGS = {
+  eyebrow: "Category takeover / Bags", title: "Carry a little main-character energy.", body: "From your all-day ally to your after-dark plus-one.",
+  hero: { img: "nf/w/bag-hero", position: "50% 55%", alt: "Three leather handbags in red, burgundy and butter yellow on stone blocks" } satisfies FlowImg,
+  tiles: [
+    { img: "nf/w/bag-tote", alt: "A brown leather tote on a cream plinth", label: "Everyday totes", cta: "Shop", href: "/c/women/bags" },
+    { img: "nf/w/bag-mini", alt: "A pink top-handle bag on velvet", label: "Mini moments", cta: "Shop", href: "/c/women/bags" },
+    { img: "nf/w/bag-hobo", alt: "A black buckled shoulder bag on a stone block", label: "Shoulder stories", cta: "Shop", href: "/c/women/bags" },
+  ] satisfies FlowTile[],
+  heading: "Your next plus-one",
+  items: [
+    { id: "tote", edit: "The daily carry", name: "Structured everyday tote", price: 2490, meta: "Chocolate · One size", href: "/c/women/bags", img: "nf/w/bag-p1", alt: "A structured chocolate-brown leather tote" },
+    { id: "night", edit: "The night-out edit", name: "Sculpted mini shoulder bag", price: 1890, meta: "Cherry · One size", href: "/c/women/bags", img: "nf/w/bag-p2", alt: "A cherry-red sculpted shoulder bag" },
+  ] satisfies SampleItem[],
+  cta: { label: "Explore all bags", href: "/c/women/bags" },
+};
+
+/** 11 · Sneakerland */
+export const SNEAKER = {
+  label: "Sole searching?", side: "Step this way", title: "Sneaker Land.", body: "Retro souls. Future shapes. Find your next pair.",
+  hero: { img: "nf/w/sn-hero", position: "50% 50%", alt: "A green and cream mesh running shoe floating against an orange backdrop" } satisfies FlowImg,
+  caption: { eyebrow: "The statement pair", title: "Sculpted mesh runner", meta: "₹3,990 · EU 36–41", href: "/c/women/footwear" },
+  chips: [{ label: "Retro lows", href: "/c/women/footwear" }, { label: "Chunky soles", href: "/c/women/footwear" }, { label: "Court classics", href: "/c/women/footwear" }],
+  items: [
+    { id: "retro", edit: "Retro lows", name: "Suede low-top sneakers", price: 2990, meta: "Olive / cream · EU 36–41", href: "/c/women/footwear", img: "nf/w/sn-p1", alt: "Olive suede low-top sneakers on a pale floor" },
+    { id: "court", edit: "Court classics", name: "Colour-block court sneakers", price: 3490, meta: "Ivory / plum · EU 36–41", href: "/c/women/footwear", img: "nf/w/sn-p2", alt: "Ivory court sneakers with a plum heel tab" },
+    { id: "chunky", edit: "Chunky soles", name: "Layered chunky trainers", price: 3290, meta: "Blush / cream · EU 36–41", href: "/c/women/footwear", img: "nf/w/sn-p3", alt: "Blush and cream chunky-soled trainers" },
+  ] satisfies SampleItem[],
+  more: { label: "Find your sole mate", href: "/c/women/footwear" },
+  cta: { label: "Enter Sneakerland", href: "/c/women/footwear" },
+};
+
+/** Stylist picks preview (Widgets page · 03 concepts): a teaser for the /stylists-picks feed */
+export const STYLIST_PREVIEW = {
+  eyebrow: "Stylist picks / The city edit", title: "A little more presence.", body: "Sharp layers. Quiet confidence. Discover the new power dressing.",
+  img: "nf/w/stylist-city", position: "50% 40%", alt: "A woman in a charcoal suit carrying a black bag down a cobbled street",
+  cta: { label: "Explore the city edit", href: "/stylists-picks" },
 };

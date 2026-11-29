@@ -35,42 +35,81 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   ok(await p.getAttribute('button[aria-label^="Go to slide 2"]', "aria-current") === "true", "hero: dot 2 selects slide 2");
   ok((await p.textContent('[aria-roledescription="carousel"]')).includes("Colour, worn lightly"), "hero: slide 2 content present");
 
-  // modules are in DOM, in order, each a labelled section
+  // the home is the Widgets page's ordered flow — and nothing else
   const mods = await p.$$eval("[data-module]", (els) => els.map((e) => e.getAttribute("data-module")));
-  ok(["lead-ins", "trending", "plan", "splurge", "nexpress", "guides", "spotlight", "luxe", "notebook", "seasonal", "global", "brands"].every((m) => mods.includes(m)), `all 12 modules render (${mods.length} sections)`);
+  const FLOW = ["plan", "flash", "nexpress", "genz", "revolve", "luxe", "hidden", "winter", "shaadi", "bags", "sneaker"];
+  ok(["lead-ins", ...FLOW, "notebook"].every((m) => mods.includes(m)), `all Widgets-page modules render (${mods.length} sections: ${mods.join(" › ")})`);
+  ok(FLOW.every((m, i) => i === 0 || mods.indexOf(m) > mods.indexOf(FLOW[i - 1])), "modules follow the Widgets page order: plan › flash › nexpress › genz › revolve › luxe › hidden › winter › shaadi › bags › sneaker");
+  ok(!["trending", "splurge", "guides", "spotlight", "seasonal", "global", "brands"].some((m) => mods.includes(m)), "no module outside the Widgets page (old trending / splurge / guides / spotlight / seasonal / global / brand wall are gone)");
   const unlabeled = await p.$$eval("section[data-module]", (els) => els.filter((e) => !e.getAttribute("aria-labelledby") || !document.getElementById(e.getAttribute("aria-labelledby"))).length);
   ok(unlabeled === 0, "every module section is labelled by a heading");
 
-  // alignment guardrail: no centred text inside modules
+  // PRD guardrails
   const centred = await p.$$eval("[data-module] *", (els) => els.filter((e) => getComputedStyle(e).textAlign === "center" && e.children.length === 0 && e.textContent.trim() && !e.closest("button")).length);
   ok(centred === 0, "left-alignment guardrail: no centred text in any module");
+  const overPhoto = await p.$$eval("[data-module] img", (imgs) => [...new Set(imgs.map((i) => i.closest(".overflow-hidden")).filter(Boolean))].filter((c) => c.textContent.trim().length > 0).map((c) => c.textContent.trim().slice(0, 30)));
+  ok(overPhoto.length === 0, `no text sits on a photograph in any module (captions are below) ${overPhoto.join(" | ")}`);
+  const floating = await p.$$eval("[data-module] *", (els) => els.filter((e) => e.children.length === 0 && /no rules club|sample|sponsored/i.test(e.textContent) && getComputedStyle(e).position === "absolute").length);
+  ok(floating === 0, "no floating sticker tags (Genz 'No rules club' is an inline label)");
+  const pads = await p.$$eval("section[data-module]:not([data-module='lead-ins'])", (e) => [...new Set(e.map((x) => getComputedStyle(x).paddingTop + "/" + getComputedStyle(x).paddingBottom))]);
+  ok(pads.length === 1, `uniform top/bottom padding on every module (${pads.join(", ")})`);
+  ok(!/\d+%\s*off/i.test(await p.locator('[data-module="flash"]').innerText()), "flash sales: the saving is stated in ₹, never as a '% off' headline");
 
-  // price widget: savings in rupees, struck MRP, 3 cards
-  const cards = await p.$$eval('[data-module="splurge"] li', (l) => l.map((x) => x.textContent));
-  ok(cards.length === 3 && cards.every((t) => /Save ₹[\d,]+/.test(t) && /₹[\d,]+/.test(t)), `price difference: 3 cards, each leads with ₹ savings (${cards.map((t) => t.match(/Save ₹[\d,]+/)?.[0]).join(", ")})`);
-  const href = await p.getAttribute('[data-module="splurge"] li a', "href");
-  ok(/^\/p\//.test(href), `price difference: card links to a PDP (${href})`);
+  // 01 · What's the plan? (lead ins)
+  const plan = p.locator('[data-module="plan"]');
+  ok(await plan.locator("ul >> nth=0").locator("li").count() === 3, "plan: three plan cards (Desk to dinner · Out after hours · Weekend, your way)");
+  const planHrefs = await plan.locator("ul").first().locator("li a").evaluateAll((a) => a.map((x) => x.getAttribute("href")));
+  ok(planHrefs.join() === "/c/women/jackets,/seasonal/party-store,/c/women/tops", `plan: cards link to their edits (${planHrefs.join(", ")})`);
+  ok(await plan.locator('a:has-text("Clothing"), a:has-text("Bags"), a:has-text("Accessories")').count() === 3, "plan: Clothing · Bags · Accessories chips");
 
-  // seasonal tabs
-  await p.click('[data-module="seasonal"] button[role="tab"]:has-text("Party Store")'); await p.waitForTimeout(500);
-  ok((await p.textContent('[data-module="seasonal"] [role="tabpanel"]')).includes("After dark"), "seasonal: Party Store tab swaps the creative");
-  await p.keyboard.press("ArrowRight"); await p.waitForTimeout(500);
-  ok((await p.textContent('[data-module="seasonal"] [role="tabpanel"]')).includes("For every celebration"), "seasonal: ArrowRight moves to the next tab (keyboard)");
+  // 02 · Flash sales: ₹ savings, sample items, local save
+  const flash = p.locator('[data-module="flash"]');
+  await flash.scrollIntoViewIfNeeded();
+  const fcards = await flash.locator("article").evaluateAll((l) => l.map((x) => x.textContent));
+  ok(fcards.length === 3 && fcards.every((t) => /Save ₹[\d,]+/.test(t) && /₹[\d,]+/.test(t)), `flash: 3 cards, each leads with ₹ savings (${fcards.map((t) => t.match(/Save ₹[\d,]+/)?.[0]).join(", ")})`);
+  const heart = flash.locator("article").first().locator("button[aria-pressed]");
+  await heart.click(); await p.waitForTimeout(250);
+  ok(await heart.getAttribute("aria-pressed") === "true", "flash: save heart toggles");
+  await p.reload({ waitUntil: "networkidle" }); await p.waitForTimeout(400);
+  ok(await p.locator('[data-module="flash"] article').first().locator("button[aria-pressed]").getAttribute("aria-pressed") === "true", "flash: a saved piece stays saved after reload");
+  await p.locator('[data-module="flash"] article').first().locator("button[aria-pressed]").click();
+  ok(await flash.locator('a:has-text("Explore price crash")').getAttribute("href") === "/edits/the-offer-edit", "flash: 'Explore price crash' goes to the offer edit");
 
-  // notebook: save + shop the look
-  const saveBtn = p.locator('[data-module="notebook"] button[aria-pressed]').first();
-  await saveBtn.scrollIntoViewIfNeeded(); await saveBtn.click(); await p.waitForTimeout(300);
-  ok(await saveBtn.getAttribute("aria-pressed") === "true", "notebook: Save toggles pressed");
-  await p.locator('[data-module="notebook"] button:has-text("Shop the look")').first().click(); await p.waitForTimeout(600);
-  ok(await p.locator('[role="dialog"]').count() === 1, "notebook: Shop the look opens the sheet");
-  await p.locator('[role="dialog"] button:has-text("Add to bag")').first().click(); await p.waitForTimeout(250);
-  ok(await p.locator('[role="dialog"] [role="alert"]').count() >= 1, "sheet: adding without a size shows an inline error");
-  await p.locator('[role="dialog"] [role="radiogroup"]').first().locator('button:not([disabled])').first().click();
-  await p.locator('[role="dialog"] button:has-text("Add to bag")').first().click(); await p.waitForTimeout(500);
-  const bag = await p.evaluate(() => JSON.parse(localStorage.getItem("nf.bag") || "{}"));
-  ok((bag.lines?.length ?? bag.data?.lines?.length ?? 0) >= 1 || JSON.stringify(bag).includes('"productId"'), "sheet: size chosen → piece added to the bag store");
-  await p.keyboard.press("Escape"); await p.waitForTimeout(400);
-  ok(await p.locator('[role="dialog"]').count() === 0, "sheet: Escape closes it");
+  // 03 · Nexpress: static, no urgency
+  const nx = p.locator('[data-module="nexpress"]');
+  const nxText = await nx.innerText();
+  ok(!/countdown|ends in|hurry|\d{1,2}:\d{2}|only \d+ left/i.test(nxText), "nexpress: no countdown or manufactured urgency");
+  ok(/Availability depends on your location/.test(nxText), "nexpress: availability note present");
+  ok(await nx.locator('a:has-text("Discover Nexpress")').getAttribute("href") === "/nexpress", "nexpress: 'Discover Nexpress' opens the pincode page");
+
+  // 04–07 · collections
+  ok(await p.locator('[data-module="genz"] li').count() === 2, "genz: two looks, each captioned below");
+  ok(await p.locator('[data-module="revolve"] li').count() === 2 && /Plans worth dressing for/.test(await p.locator('[data-module="revolve"]').innerText()), "revolve: hero caption sits below the photograph + two tiles");
+  const luxe = p.locator('[data-module="luxe"]');
+  ok(await luxe.locator('a:has-text("Enter Luxe")').getAttribute("href") === "/edits/luxe" && await luxe.locator("li").count() === 2, "luxe: hero + two tiles + Enter Luxe");
+  ok(await p.locator('[data-module="hidden"]').locator('a:has-text("Uncover Hidden Gems")').first().getAttribute("href") === "/edits/hidden-gems", "hidden gems: Uncover Hidden Gems → the Hidden Gems edit");
+
+  // 08–09 · seasonal
+  const winter = p.locator('[data-module="winter"]');
+  ok(await winter.locator('a:has-text("Layer up")').getAttribute("href") === "/seasonal/winter-edit" && await winter.locator("ul >> nth=1").locator("li").count() === 2, "winter: caption bar + Layer up + three chips + two tiles");
+  ok(await p.locator('[data-module="shaadi"] h4').count() === 3, "shaadi: three occasion cards (Mehendi · Sangeet · The big celebration)");
+
+  // 10 · Bags takeover
+  const bags = p.locator('[data-module="bags"]');
+  ok((await bags.locator("article").evaluateAll((l) => l.map((x) => x.textContent.match(/₹[\d,]+/)?.[0]))).join() === "₹2,490,₹1,890", "bags: two sample pieces with prices (₹2,490, ₹1,890)");
+  ok(await bags.locator('a:has-text("Explore all bags")').getAttribute("href") === "/c/women/bags", "bags: Explore all bags → bags category");
+
+  // 11 · Sneakerland
+  const sn = p.locator('[data-module="sneaker"]');
+  ok(await sn.locator("article").count() === 3, "sneakerland: three sneaker cards");
+  await sn.locator("article").nth(2).locator("button[aria-pressed]").click(); await p.waitForTimeout(200);
+  ok(await sn.locator("article").nth(2).locator("button[aria-pressed]").getAttribute("aria-pressed") === "true", "sneakerland: save heart toggles");
+  await sn.locator("article").nth(2).locator("button[aria-pressed]").click();
+  ok(await sn.locator('a:has-text("Enter Sneakerland")').count() === 1 && await sn.locator("ul >> nth=1").locator("li").count() === 3, "sneakerland: chips + Enter Sneakerland");
+
+  // stylist picks preview
+  ok(await p.locator('[data-module="notebook"] a:has-text("Explore the city edit")').getAttribute("href") === "/stylists-picks", "stylist picks: the preview opens the feed");
+
 
   // bottom nav
   const items = await p.$$eval('[data-nf-shell] nav[aria-label="Primary mobile"] li', (l) => l.map((x) => x.textContent.trim()));
@@ -97,8 +136,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await shuffleBtn.scrollIntoViewIfNeeded(); await shuffleBtn.click(); await p.waitForTimeout(900);
   const after = await p.$$eval("[data-module]", (e) => e.map((x) => x.getAttribute("data-module")).join());
   ok(before !== after && before.split(",").sort().join() === after.split(",").sort().join(), "shuffle (footer control): order changes, same modules");
-  const pads = await p.$$eval("section[data-module]:not([data-module='lead-ins'])", (e) => [...new Set(e.map((x) => getComputedStyle(x).paddingTop + "/" + getComputedStyle(x).paddingBottom))]);
-  ok(pads.length === 1, `uniform module padding after shuffle (${pads.join(", ")})`);
+  const padsAfter = await p.$$eval("section[data-module]:not([data-module='lead-ins'])", (e) => [...new Set(e.map((x) => getComputedStyle(x).paddingTop + "/" + getComputedStyle(x).paddingBottom))]);
+  ok(padsAfter.length === 1, `uniform module padding after shuffle (${padsAfter.join(", ")})`);
   await p.context().close();
 
   console.log("\nStylist's Picks feed");
@@ -129,94 +168,71 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   ok(await n.locator('#nx-msg:has-text("isn’t available at 795001")').count() === 1, "nexpress: unserved pincode → clear message");
   await n.context().close();
 
+  console.log("\nStylist's Picks feed — shop the look");
+  {
+    const s = await mk(390, 844, true);
+    await s.goto(BASE + "/stylists-picks", { waitUntil: "networkidle" }); await s.waitForTimeout(500);
+    await s.locator('article button:has-text("Shop the look")').first().click(); await s.waitForTimeout(600);
+    ok(await s.locator('[role="dialog"]').count() === 1, "feed: Shop the look opens the sheet");
+    await s.locator('[role="dialog"] button:has-text("Add to bag")').first().click(); await s.waitForTimeout(250);
+    ok(await s.locator('[role="dialog"] [role="alert"]').count() >= 1, "sheet: adding without a size shows an inline error");
+    await s.locator('[role="dialog"] [role="radiogroup"]').first().locator('button:not([disabled])').first().click();
+    await s.locator('[role="dialog"] button:has-text("Add to bag")').first().click(); await s.waitForTimeout(500);
+    const bag = await s.evaluate(() => JSON.parse(localStorage.getItem("nf.bag") || "{}"));
+    ok(JSON.stringify(bag).includes('"productId"'), "sheet: size chosen → piece added to the bag store");
+    await s.keyboard.press("Escape"); await s.waitForTimeout(400);
+    ok(await s.locator('[role="dialog"]').count() === 0, "sheet: Escape closes it");
+    await s.context().close();
+  }
+
+
   console.log("\nDesktop (1440×900)");
   const d = await mk(1440, 900, false);
   await d.goto(BASE + "/", { waitUntil: "networkidle" }); await d.waitForTimeout(500);
   ok(await d.locator('[data-nf-shell] nav[aria-label="Primary mobile"]').isVisible() === false, "desktop: mobile bottom nav hidden");
   await d.click('button[aria-label="Next slide"]'); await d.waitForTimeout(800);
   ok(await d.getAttribute('button[aria-label^="Go to slide 2"]', "aria-current") === "true", "desktop: hero next arrow advances");
-  const sb = await d.$$eval('[data-module="spotlight"] li', (l) => l.length);
-  ok(sb === 3, "desktop: brand spotlight has 3 placements");
   ok(d.errs.length === 0, `desktop: no console errors ${d.errs[0] ?? ""}`);
   await d.context().close();
 
 
-  console.log("\nElevated interactions — plan switchboard, hero motion, price cards, drag cursor, links");
+  console.log("\nElevated interactions — hero motion, rails, drag cursor, links");
   {
     const p = await mk(390, 844, true);
     await p.goto(BASE + "/", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
-    // hero copy reveals on the active slide
     await p.click('button[aria-label^="Go to slide 2"]'); await p.waitForTimeout(1300);
     const op = await p.evaluate(() => [...document.querySelectorAll("h2")].find((h) => h.textContent.includes("Colour, worn lightly")) && getComputedStyle([...document.querySelectorAll("h2")].find((h) => h.textContent.includes("Colour, worn lightly"))).opacity);
     ok(op === "1", `hero: active slide's headline is revealed (opacity ${op})`);
-
-    // plan switchboard
-    const plan = p.locator('[data-module="plan"]');
-    await plan.scrollIntoViewIfNeeded();
-    ok(await plan.locator('[role="tab"]').count() === 3, "plan: three occasion tabs");
-    ok((await plan.locator('[role="tab"][aria-selected="true"]').textContent()).includes("Desk to dinner"), "plan: first tab selected by default");
-    ok(await plan.locator('[role="tabpanel"] article').count() === 6, "plan: 6 pieces for Desk to dinner");
-    await plan.locator('[role="tab"]:has-text("Out after hours")').click(); await p.waitForTimeout(700);
-    ok((await plan.locator('[role="tabpanel"]').textContent()).includes("Sequin Slip Mini"), "plan: Out after hours shows its own pieces (Sequin Slip Mini)");
-    ok(await plan.locator('a:has-text("Shop party looks")').getAttribute("href") === "/seasonal/party-store", "plan: 'Shop' link follows the selected plan");
-    await plan.locator('[role="tab"][aria-selected="true"]').focus(); await p.keyboard.press("ArrowRight"); await p.waitForTimeout(700);
-    ok((await plan.locator('[role="tab"][aria-selected="true"]').textContent()).includes("Weekend your way"), "plan: ArrowRight moves to the next tab (keyboard)");
-    await p.keyboard.press("Home"); await p.waitForTimeout(500);
-    ok((await plan.locator('[role="tab"][aria-selected="true"]').textContent()).includes("Desk to dinner"), "plan: Home key returns to the first tab");
-    const align = async (page, label) => {
-      for (const mod of ["plan", "notebook"]) {
-        const m = page.locator(`[data-module="${mod}"]`); await m.scrollIntoViewIfNeeded(); await page.waitForTimeout(500);
-        const r = await m.evaluate((e) => ({ h: e.querySelector("h2").getBoundingClientRect().left, c: e.querySelector("ul[data-drag] li").getBoundingClientRect().left }));
-        ok(Math.abs(r.h - r.c) <= 2, `${label}: first ${mod} card aligns with the heading (heading ${Math.round(r.h)}px, card ${Math.round(r.c)}px)`);
-      }
-    };
-    await align(p, "390");
+    // the first card of every rail lines up with the module's left edge
+    for (const mod of ["flash", "sneaker"]) {
+      const m = p.locator(`[data-module="${mod}"]`); await m.scrollIntoViewIfNeeded(); await p.waitForTimeout(500);
+      const r = await m.evaluate((e) => { const c = e.querySelector(".container-nf"); return { edge: c.getBoundingClientRect().left + parseFloat(getComputedStyle(c).paddingLeft), card: e.querySelector("ul[data-drag] li").getBoundingClientRect().left }; });
+      ok(Math.abs(r.edge - r.card) <= 2, `390: first ${mod} card aligns with the module edge (edge ${Math.round(r.edge)}px, card ${Math.round(r.card)}px)`);
+    }
+    // swiping the flash rail moves the progress cue
+    const fl = p.locator('[data-module="flash"] ul[data-drag]');
+    await fl.evaluate((e) => { e.scrollTo({ left: e.scrollWidth, behavior: "instant" }); }); await p.waitForTimeout(600);
+    ok(await p.locator('[data-module="flash"] [role="group"] button[aria-current="true"]').getAttribute("aria-label").then((a) => /shirt/i.test(a)), "flash: scrolling the rail advances the progress cue to the last card");
+    await p.locator('[data-module="flash"] [role="group"] button').first().click(); await p.waitForTimeout(700);
+    ok(await p.locator('[data-module="flash"] [role="group"] button[aria-current="true"]').getAttribute("aria-label").then((a) => /denim/i.test(a)), "flash: the first progress mark scrolls back to the first card");
     await p.context().close();
-
-    // failure + slow-network states, switched on through the real Prototype panel
-    const toggle = async (page, name) => { await page.goto(BASE + "/prototype", { waitUntil: "networkidle" }); await page.click('button:has-text("Open prototype controls")'); await page.waitForTimeout(500); await page.getByRole("switch", { name }).click(); await page.keyboard.press("Escape"); await page.waitForTimeout(300); };
-    const f = await mk(390, 844, true);
-    await toggle(f, /Fail the next request/);
-    await f.goto(BASE + "/", { waitUntil: "networkidle" }); await f.waitForTimeout(900);
-    const alert = f.locator('[data-module="plan"] [role="alert"]');
-    ok(await alert.count() === 1 && (await alert.textContent()).includes("couldn’t load these pieces"), "plan: forced failure → inline error (left-aligned, with message)");
-    const al = await alert.evaluate((e) => getComputedStyle(e).textAlign);
-    ok(al !== "center", `plan: error state respects the left-alignment guardrail (text-align ${al})`);
-    await alert.locator('button:has-text("Try again")').click(); await f.waitForTimeout(900);
-    ok(await f.locator('[data-module="plan"] [role="alert"]').count() === 0 && await f.locator('[data-module="plan"] [role="tabpanel"] article').count() === 6, "plan: Try again recovers and shows the rail");
-    await f.context().close();
-
-    const s = await mk(390, 844, true);
-    await toggle(s, /Slow network/);
-    await s.goto(BASE + "/", { waitUntil: "domcontentloaded" }); await s.waitForTimeout(700);
-    ok(await s.locator('[data-module="plan"] [role="tabpanel"][aria-busy="true"] .skeleton').count() >= 1, "plan: slow network → skeleton cards with aria-busy");
-    await s.waitForSelector('[data-module="plan"] [role="tabpanel"][aria-busy="false"] article', { timeout: 8000 });
-    ok(true, "plan: skeleton resolves to the rail");
-    await s.context().close();
   }
 
   {
     const d = await mk(1440, 900, false);
     await d.goto(BASE + "/", { waitUntil: "networkidle" }); await d.waitForTimeout(600);
-    // drag cursor
     await d.mouse.move(900, 300); await d.waitForTimeout(250);
     ok(await d.evaluate(() => getComputedStyle(document.querySelector("[data-drag-cursor]")).opacity) === "1", "desktop: 'Drag' cursor appears over the hero carousel");
     await d.mouse.move(700, 25); await d.waitForTimeout(250);
     ok(await d.evaluate(() => getComputedStyle(document.querySelector("[data-drag-cursor]")).opacity) === "0", "desktop: 'Drag' cursor hides over the header");
-    for (const mod of ["plan", "notebook"]) { const m = d.locator(`[data-module="${mod}"]`); await m.scrollIntoViewIfNeeded(); await d.waitForTimeout(500); const r = await m.evaluate((e) => ({ h: e.querySelector("h2").getBoundingClientRect().left, c: e.querySelector("ul[data-drag] li").getBoundingClientRect().left })); ok(Math.abs(r.h - r.c) <= 2, `1440: first ${mod} card aligns with the heading (heading ${Math.round(r.h)}px, card ${Math.round(r.c)}px)`); }
-    // price card
-    const card = d.locator('[data-module="splurge"] li').first();
-    await card.scrollIntoViewIfNeeded(); await card.hover(); await d.waitForTimeout(700);
-    const altOpacity = await card.evaluate((li) => getComputedStyle(li.querySelector("a span")).opacity);
-    ok(altOpacity === "1", `price card: hover swaps to the second photograph (opacity ${altOpacity})`);
-    const heart = card.locator('button[aria-pressed]');
-    await heart.click(); await d.waitForTimeout(250);
-    ok(await heart.getAttribute("aria-pressed") === "true", "price card: save heart toggles");
-    await card.hover(); await card.locator('button:has-text("Quick view")').click(); await d.waitForTimeout(700);
-    ok(await d.locator('[role="dialog"]').count() >= 1, "price card: Quick view opens");
-    await d.keyboard.press("Escape"); await d.waitForTimeout(400);
-    ok(await d.locator('[role="dialog"]').count() === 0, "price card: Escape closes Quick view");
-
+    // flash + sneaker rails are a 3-up grid on desktop: nothing needs scrolling
+    for (const mod of ["flash", "sneaker"]) {
+      const xs = await d.locator(`[data-module="${mod}"] article`).evaluateAll((a) => a.map((x) => { const r = x.getBoundingClientRect(); return [r.left, r.right]; }));
+      ok(xs.length === 3 && xs.every(([l, r]) => l >= 0 && r <= 1440), `desktop: ${mod} shows all three cards without scrolling`);
+    }
+    // each desktop module keeps its own structure (two-column editorials)
+    const cols = await d.evaluate(() => ["nexpress", "genz", "luxe", "winter", "shaadi", "bags"].map((m) => { const s = document.querySelector(`[data-module="${m}"]`); const imgs = [...s.querySelectorAll("img")].map((i) => i.getBoundingClientRect()); return [m, Math.round(Math.min(...imgs.map((r) => r.left))), Math.round(Math.max(...imgs.map((r) => r.right)))]; }));
+    ok(cols.every(([, l, r]) => r - l > 600 && r <= 1440), `desktop: editorial modules use the full container width (${cols.map((c) => c[0] + " " + (c[2] - c[1])).join(", ")})`);
     // every internal link on the home page resolves
     const hrefs = await d.$$eval("a[href]", (as) => [...new Set(as.map((a) => a.getAttribute("href")).filter((h) => h && h.startsWith("/") && !h.startsWith("//")).map((h) => h.split("#")[0]))].filter(Boolean));
     const bad = [];

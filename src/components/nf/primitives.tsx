@@ -6,15 +6,15 @@ import { cn } from "@/lib/cn";
 
 /**
  * PRD guardrails live here so no widget can break them:
- *  - every module is a self-contained <ModuleSection>: identical top/bottom padding, one of five LIGHT surfaces,
+ *  - every module is a self-contained <ModuleSection>: identical top/bottom padding, one of eight LIGHT surfaces,
  *    so any order after the first scroll keeps its rhythm (no dark full-bleed cards sandwiched between white ones);
  *  - headings and slugs are always left-aligned;
  *  - ↗ (EditorialLink) is for editorial entries; utility widgets use a text CTA (TextCta, "View all").
  */
-export const TONES = { white: "bg-white", warm: "bg-nf-warm", linen: "bg-nf-linen", sage: "bg-nf-sage", blush: "bg-nf-blush" } as const;
+export const TONES = { white: "bg-white", warm: "bg-nf-warm", linen: "bg-nf-linen", sage: "bg-nf-sage", blush: "bg-nf-blush", pink: "bg-nf-pink", lilac: "bg-nf-lilac", sky: "bg-nf-sky" } as const;
 export type Tone = keyof typeof TONES;
 
-export function ModuleSection({ id, tone = "white", title, subtitle, action, children, bleed = false, hideTitle = false, className }: { id: string; tone?: Tone; title: string; subtitle?: string; action?: ReactNode; children: ReactNode; /** creative runs edge to edge; the header stays in the gutter */ bleed?: boolean; /** the creative carries its own visible headline — keep the h2 for screen readers */ hideTitle?: boolean; className?: string }) {
+export function ModuleSection({ id, tone = "white", eyebrow, title, subtitle, action, children, bleed = false, hideTitle = false, className }: { id: string; tone?: Tone; /** small uppercase line above the title */ eyebrow?: string; title: string; subtitle?: string; action?: ReactNode; children: ReactNode; /** creative runs edge to edge; the header stays in the gutter */ bleed?: boolean; /** the creative carries its own visible headline — keep the h2 for screen readers */ hideTitle?: boolean; className?: string }) {
   const hid = `nf-${id}-title`;
   return (
     <section aria-labelledby={hid} data-module={id} className={cn(TONES[tone], "border-t border-black/[0.04] py-8 md:py-12 lg:py-16", className)}>
@@ -22,6 +22,7 @@ export function ModuleSection({ id, tone = "white", title, subtitle, action, chi
         <div className="container-nf">
           <header className={cn("flex items-end justify-between gap-4", hideTitle ? "sr-only" : "mb-5 md:mb-6 lg:mb-8")}>
             <div className="min-w-0">
+              {eyebrow && <p className="type-label-sm mb-2 text-nf-accent">{eyebrow}</p>}
               <h2 id={hid} className="type-h2 text-nf-ink lg:type-h1">{title}</h2>
               {subtitle && <p className="type-bl2 mt-1 text-nf-muted lg:type-bl1">{subtitle}</p>}
             </div>

@@ -64,6 +64,17 @@
   --color-nf-exp: #173e2d;
   --color-nf-exp-ink: #1c2920;
   --color-nf-exp-sub: #3e5145;
+  /* Widgets-page surfaces and accents, toned to light surfaces (PRD: uniform padding, light surfaces; dark only as an inset creative) */
+  --color-nf-accent: #a3174f;
+  --color-nf-pink: #fbeef1;
+  --color-nf-lilac: #ece6f4;
+  --color-nf-sky: #e2edf1;
+  --color-nf-lime: #e6f4a6;
+  --color-nf-navy: #0f2233;
+  --color-nf-slate: #3a413f;
+  --color-nf-plum: #56243a;
+  --color-nf-forest: #254035;
+  --color-nf-orange: #f08a57;
 
   /* breakpoints — PRD §7.3: mobile ≤600, tablet 600–1024, desktop ≥1024 */
   --breakpoint-sm: 37.5rem;

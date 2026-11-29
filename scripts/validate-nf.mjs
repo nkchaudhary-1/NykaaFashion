@@ -17,34 +17,34 @@ const err = (m) => errors.push(m);
 //    every internal href points at a route that exists, and the "photographed" list matches the files on disk.
 {
   const img = (k) => existsSync(resolve(root, "public/img", `${k}.webp`));
-  const imgKeys = [
-    ...nf.HERO_SLIDES.map((x) => x.img), ...nf.LEAD_INS.items.map((x) => x.img), nf.TRENDING.lead.img, ...nf.TRENDING.side.map((x) => x.img),
-    ...nf.GUIDES.items.map((x) => x.img), ...nf.SPOTLIGHTS.items.map((x) => x.img), nf.LUXE.edit.img, nf.NEXPRESS.img, nf.GLOBAL.img,
-    ...Object.values(nf.SEASONS).map((x) => x.img), ...Object.values(nf.COLLECTIONS).map((x) => x.img), ...nf.LOOKS.map((x) => x.img),
-  ];
+  // Every widget object is walked generically: any `img` must have a file, any `href` must point at a route that exists.
+  const widgets = [nf.HERO_SLIDES, nf.LEAD_INS, nf.OFFER_STRIP, nf.SEASONS, nf.COLLECTIONS, nf.LOOKS, nf.SWITCHBOARD, nf.FLASH, nf.NEXPRESS_FLOW, nf.GENZ, nf.REVOLVE, nf.LUXE_FLOW, nf.HIDDEN, nf.WINTER, nf.SHAADI, nf.BAGS, nf.SNEAKER, nf.STYLIST_PREVIEW];
+  const imgKeys = [], hrefs = [];
+  const walk = (o) => {
+    if (Array.isArray(o)) return o.forEach(walk);
+    if (o && typeof o === "object") for (const [k, v] of Object.entries(o)) {
+      if (k === "img" && typeof v === "string") imgKeys.push(v);
+      else if (k === "href" && typeof v === "string") hrefs.push(v);
+      else walk(v);
+    }
+  };
+  widgets.forEach(walk);
   for (const k of new Set(imgKeys)) if (!img(k)) err(`nf-home: image ${k} has no file`);
   for (const l of nf.LOOKS) for (const id of l.productIds) if (!productById[id]) err(`look ${l.id}: unknown product ${id}`);
-  for (const t of nf.PLAN.tabs) for (const id of t.productIds) {
-    if (!productById[id]) err(`plan ${t.id}: unknown product ${id}`);
-    else if (productById[id].soldOut) err(`plan ${t.id}: ${id} is sold out`);
-    else if (!nf.PHOTOGRAPHED_IDS.includes(id)) err(`plan ${t.id}: ${id} has no real photography`);
-  }
-  for (const id of nf.BRAND_WALL.labelIds) if (!labelById[id]) err(`brand wall: unknown label ${id}`);
-  for (const sp of nf.SPOTLIGHTS.items) if (!labelById[sp.labelId]) err(`spotlight ${sp.id}: unknown label ${sp.labelId}`);
   for (const id of nf.PHOTOGRAPHED_IDS) {
     if (!productById[id]) err(`PHOTOGRAPHED_IDS: unknown product ${id}`);
     else if (!img(`nf/p/${id}-front`) || !img(`nf/p/${id}-alt`)) err(`PHOTOGRAPHED_IDS: ${id} is missing its nf/p front/alt image`);
   }
   for (const s of Object.values(nf.SEASONS)) for (const c of s.page.categories) if (!categoryById[c]) err(`season ${s.id}: unknown category ${c}`);
-  const hrefs = [
-    ...nf.HERO_SLIDES.map((x) => x.href), ...nf.LEAD_INS.items.map((x) => x.href), nf.OFFER_STRIP.href, nf.TRENDING.lead.href, ...nf.TRENDING.side.map((x) => x.href),
-    ...nf.GUIDES.items.map((x) => x.href), ...nf.SPOTLIGHTS.items.map((x) => x.href), nf.LUXE.edit.href, nf.LUXE.darveys.href, nf.NEXPRESS.href,
-    ...Object.values(nf.SEASONS).flatMap((x) => x.entries.map((e) => e.href)), ...nf.GLOBAL.links.map((x) => x.href), ...nf.PLAN.tabs.map((t) => t.shop.href),
-  ];
+  // sample items (flash / bags / sneakers) are illustrative: they must carry a price, and a saving only when MRP > price
+  for (const it of [...nf.FLASH.items, ...nf.BAGS.items, ...nf.SNEAKER.items]) {
+    if (!(it.price > 0)) err(`sample ${it.id}: missing price`);
+    if (it.mrp !== undefined && !(it.mrp > it.price)) err(`sample ${it.id}: MRP must exceed price`);
+  }
   const edit = (h) => editById[h.split("/")[2]];
   for (const h of new Set(hrefs)) {
     const ok =
-      h === "/offers" || h === "/discover" || h === "/brands" || h === "/nexpress" ||
+      h === "/offers" || h === "/discover" || h === "/brands" || h === "/nexpress" || h === "/stylists-picks" ||
       (h.startsWith("/edits/") && edit(h)) ||
       (h.startsWith("/c/") && categoryById[h.slice(3)]) ||
       (h.startsWith("/brands/") && labelById[h.slice(8)]) ||

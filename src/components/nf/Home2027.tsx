@@ -6,23 +6,22 @@ import { useIntent } from "@/stores/intent";
 import { useNfPrefs } from "@/stores/nfPrefs";
 import { DragCursor } from "./DragCursor";
 import { FirstScroll } from "./FirstScroll";
-import { StylistsNotebook } from "./Looks";
-import { PlanSwitchboard } from "./Plan";
-import { BrandSpotlight, LuxeDarveys, NExpress, PriceDifference, StyleGuides, TrendingStyles } from "./Modules";
-import { GlobalDiscovery, NewBuyerBrands, RecentlyViewedModule, SeasonalDestination, YourCollections } from "./Modules2";
+import { BagsTakeover, FlashSales, GenzCollection, HiddenGems, LuxeCollection, NexpressDiscovery, RevolveCollection, Sneakerland, StylistPreview, Switchboard, WaliShaadi, WinterStore } from "./Flow";
+import { RecentlyViewedModule, YourCollections } from "./Modules2";
 
 const REGISTRY: Record<NfModuleId, ComponentType> = {
-  trending: TrendingStyles,
-  plan: PlanSwitchboard,
-  splurge: PriceDifference,
-  nexpress: NExpress,
-  guides: StyleGuides,
-  spotlight: BrandSpotlight,
-  luxe: LuxeDarveys,
-  notebook: StylistsNotebook,
-  seasonal: SeasonalDestination,
-  global: GlobalDiscovery,
-  brands: NewBuyerBrands,
+  plan: Switchboard,
+  flash: FlashSales,
+  nexpress: NexpressDiscovery,
+  genz: GenzCollection,
+  revolve: RevolveCollection,
+  luxe: LuxeCollection,
+  hidden: HiddenGems,
+  winter: WinterStore,
+  shaadi: WaliShaadi,
+  bags: BagsTakeover,
+  sneaker: Sneakerland,
+  notebook: StylistPreview,
   recent: RecentlyViewedModule,
   collections: YourCollections,
 };

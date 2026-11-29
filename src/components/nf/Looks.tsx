@@ -7,7 +7,7 @@ import { Img, SIZES } from "./NfImg";
 import { productById } from "@/data/catalog";
 import { nfImage } from "@/lib/nfProduct";
 import { labelById } from "@/data/labels";
-import { LOOKS, type Look } from "@/data/nf-home";
+import type { Look } from "@/data/nf-home";
 import type { Product } from "@/data/types";
 import { cn } from "@/lib/cn";
 import { addToBagWithFeedback } from "@/lib/actions";
@@ -15,8 +15,6 @@ import { inr } from "@/lib/format";
 import { track } from "@/lib/nfTrack";
 import { stockFor } from "@/stores/commerce";
 import { toggleLook, useIsLookSaved } from "@/stores/looks";
-import { EditorialLink, ModuleSection } from "./primitives";
-import { useCarousel } from "./useCarousel";
 
 export const lookProducts = (l: Look): Product[] => l.productIds.map((id) => productById[id]).filter(Boolean);
 
@@ -130,31 +128,5 @@ function SheetBody({ look, onClose }: { look: Look; onClose: () => void }) {
         <Link href="/bag" onClick={onClose} className="tap link-u type-stb2 text-nf-ink">Go to bag</Link>
       </div>
     </div>
-  );
-}
-
-/* ── Home module: a preview of the feed — swipe through looks, Shop the look opens the sheet ──────────────────────── */
-export function StylistsNotebook() {
-  const looks = LOOKS.slice(0, 5);
-  const { ref, index, goTo, onScroll, handlers, dragging } = useCarousel<HTMLUListElement>();
-  const [open, setOpen] = useState<Look | null>(null);
-  return (
-    <ModuleSection id="notebook" title="The stylist’s notebook" subtitle="Ideas to save, wear and make your own" action={<EditorialLink href="/stylists-picks">All looks</EditorialLink>}>
-      <ul ref={ref} {...handlers} onScroll={onScroll} data-drag aria-label="Stylist’s picks" tabIndex={0} className={cn("relative scrollbar-none -mx-4 flex gap-3 overflow-x-auto px-4 scroll-px-4 md:scroll-px-6 lg:scroll-px-8 pb-1 outline-offset-[-2px] select-none md:-mx-6 md:gap-4 md:px-6 lg:-mx-8 lg:gap-6 lg:px-8", dragging ? "cursor-grabbing" : "snap-x snap-mandatory lg:cursor-grab")}>
-        {looks.map((l, i) => (
-          <li key={l.id} className="w-[76%] shrink-0 snap-start sm:w-[44%] md:w-[38%] lg:w-[calc((100%-3rem)/3)] xl:w-[calc((100%-4.5rem)/4)]">
-            <LookCard look={l} index={i} onShop={setOpen} load={i === 0 ? "eager" : undefined} />
-          </li>
-        ))}
-      </ul>
-      <div className="mt-5 flex items-center gap-2" role="group" aria-label="Choose a look">
-        {looks.map((l, i) => (
-          <button key={l.id} type="button" aria-label={`Show look ${i + 1}: ${l.title}`} aria-current={index === i} onClick={() => goTo(i)} className="tap relative size-2 rounded-full border border-nf-ink/60 outline-offset-4">
-            <span className={cn("absolute inset-0 rounded-full bg-nf-ink transition-opacity duration-300", index === i ? "opacity-100" : "opacity-0")} />
-          </button>
-        ))}
-      </div>
-      <LookSheet look={open} onClose={() => setOpen(null)} />
-    </ModuleSection>
   );
 }

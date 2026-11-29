@@ -38,24 +38,32 @@ PRODUCTS = {
 # where the "detail" crop is centred (fraction of height) — trousers/skirts read best at the hem, bags at the centre
 DETAIL_CY = {"trousers": 0.64, "bags": 0.5}
 
-CUTOUTS = {  # name → (set, position)
-    "cut-trend-lead": ("dresses", 11), "cut-trend-a": ("knit", 2), "cut-trend-b": ("indian", 5),
+CUTOUTS = {  # name → (set, position). Lead-in categories and the stylist-feed looks (Home 2027 keeps only what a widget or the feed still uses)
     "cut-cat-western": ("jackets", 1), "cut-cat-indian": ("indian", 14), "cut-cat-acc": ("bags", 3),
-    "cut-nexpress": ("dresses", 6),
     "cut-look-1": ("tops", 2), "cut-look-2": ("indian", 10), "cut-look-3": ("trousers", 3), "cut-look-4": ("knit", 5),
     "cut-look-5": ("dresses", 7), "cut-look-6": ("trousers", 5), "cut-look-7": ("jackets", 2), "cut-look-8": ("bags", 5),
 }
-SCENES = {  # name → (set, position, max width)
+SCENES = {  # name → (set, position, max width): hero slides + the destination pages (seasonal, global, NExpress)
     "hero-1": ("home", 2, 1600), "hero-2": ("home", 1, 1600), "hero-3": ("edits", 1, 1600),
-    "brand-aachho": ("home", 4, 1400), "brand-dune": ("edits", 3, 1400), "brand-haven": ("edits", 6, 1400),
     "season-winter": ("newnext", 3, 1200), "season-party": ("home", 3, 1400), "season-shaadi": ("edits", 4, 1400),
-    "luxe-hero": ("newnext", 4, 1200), "global-hero": ("edits", 2, 1400),
-    "global-revolve": ("newnext", 18, 1400), "global-hidden": ("edits", 9, 1400), "global-store": ("newnext", 13, 1400),
-    "nexpress-hero": ("popups", 3, 1400), "nexpress-open": ("popups", 1, 1400),
+    "luxe-hero": ("newnext", 4, 1200), "global-revolve": ("newnext", 18, 1400), "global-store": ("newnext", 13, 1400),
+    "nexpress-hero": ("popups", 3, 1400),
 }
-GUIDES = {  # name → (set, position, scale, cx, cy)
-    "guide-work": ("jackets", 1, 0.62, 0.5, 0.36), "guide-weekend": ("tops", 6, 0.62, 0.5, 0.38),
-    "guide-occasion": ("dresses", 7, 0.62, 0.5, 0.40), "guide-finish": ("bags", 2, 0.75, 0.5, 0.52),
+GUIDES = {}  # (the Style-guide tiles are not a Widgets-page widget and were removed)
+
+WIDGETS = {  # name → (set, position, max width). Photography exported from the Figma Widgets page (NFHP26, ordered flow) — see docs/HOME_2027.md
+    "plan-desk": ("lead", 1, 640), "plan-night": ("lead", 5, 640), "plan-weekend": ("lead", 4, 640),
+    "flash-denim": ("flash", 5, 720), "flash-tank": ("flash", 2, 720), "flash-shirt": ("flash", 1, 720),
+    "nx-hero": ("nexp", 1, 900), "nx-bag": ("nexp", 3, 700),
+    "genz-a": ("genz", 1, 800), "genz-b": ("genz", 2, 800),
+    "rev-hero": ("revolve", 5, 1400), "rev-night": ("revolve", 1, 800), "rev-detail": ("revolve", 4, 800),
+    "lux-hero": ("luxe", 4, 1200), "lux-a": ("luxe", 1, 800), "lux-b": ("luxe", 6, 800),
+    "hid-a": ("hidden", 1, 800), "hid-b": ("hidden", 3, 800),
+    "win-hero": ("winter", 3, 1400), "win-knit": ("winter", 4, 800), "win-coat": ("winter", 6, 800),
+    "sha-hero": ("shaadi", 2, 1400), "sha-mehendi": ("shaadi", 6, 640), "sha-sangeet": ("shaadi", 1, 640), "sha-big": ("shaadi", 5, 640),
+    "bag-hero": ("bags", 1, 1400), "bag-tote": ("bags", 3, 700), "bag-mini": ("bags", 4, 700), "bag-hobo": ("bags", 8, 700), "bag-p1": ("bags", 6, 800), "bag-p2": ("bags", 2, 800),
+    "sn-hero": ("sneaker", 4, 1400), "sn-p1": ("sneaker", 1, 800), "sn-p2": ("sneaker", 2, 800), "sn-p3": ("sneaker", 8, 800),
+    "stylist-city": ("stylist", 1, 1000),
 }
 
 
@@ -65,6 +73,19 @@ def load(raw: Path, s: str, i: int) -> Image.Image:
         if p.exists():
             return Image.open(p).convert("RGB")
     raise FileNotFoundError(f"{s}/{i:02d}")
+
+
+def trim_dark(im: Image.Image, thr: float = 28, maxpx: int = 24) -> Image.Image:
+    """Some Figma exports carry a hairline black frame; trim up to `maxpx` of near-black edge rows/columns."""
+    import numpy as np
+    a = np.asarray(im.convert("L"), dtype=float)
+    H, W = a.shape
+    t = b = l = r = 0
+    while t < maxpx and a[t, :].mean() < thr: t += 1
+    while b < maxpx and a[H - 1 - b, :].mean() < thr: b += 1
+    while l < maxpx and a[:, l].mean() < thr: l += 1
+    while r < maxpx and a[:, W - 1 - r].mean() < thr: r += 1
+    return im.crop((l, t, W - r, H - b)) if (t or b or l or r) else im
 
 
 def avg_hex(im: Image.Image) -> str:
@@ -105,7 +126,7 @@ def save(im: Image.Image, path: Path, q=82, alpha=False):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--raw", required=True)
-    ap.add_argument("--only", default="products,cutouts,scenes,guides")
+    ap.add_argument("--only", default="products,cutouts,scenes,guides,widgets")
     a = ap.parse_args()
     raw, only = Path(a.raw), set(a.only.split(","))
     text = META.read_text() if META.exists() else "{}"
@@ -150,6 +171,15 @@ def main():
             save(im, PUB / "nf" / f"{name}.webp", q=78)
             meta[f"nf/{name}"] = {"w": im.width, "h": im.height, "avg": avg_hex(im), "blur": blur_uri(im)}
             stats["scenes"] += 1
+
+    if "widgets" in only:
+        for name, (s, i, mw) in WIDGETS.items():
+            im = trim_dark(load(raw, s, i))
+            if im.width > mw:
+                im = im.resize((mw, round(im.height * mw / im.width)), Image.LANCZOS)
+            save(im, PUB / "nf" / "w" / f"{name}.webp", q=78)
+            meta[f"nf/w/{name}"] = {"w": im.width, "h": im.height, "avg": avg_hex(im), **({"blur": blur_uri(im)} if mw >= 1000 else {})}
+            stats["widgets"] = stats.get("widgets", 0) + 1
 
     if "guides" in only:
         for name, (s, i, sc, cx, cy) in GUIDES.items():

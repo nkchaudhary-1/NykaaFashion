@@ -18,7 +18,7 @@ import { useCarousel } from "./useCarousel";
  */
 export function NfProductTile({ product: p, load, source = "nf", headingLevel = 3 }: { product: Product; load?: LoadHint; source?: string; headingLevel?: 2 | 3 }) {
   const label = labelById[p.labelId];
-  const save = p.mrp > p.price ? p.mrp - p.price : 0;
+  const save = !p.soldOut && p.mrp > p.price ? p.mrp - p.price : 0; // a sold-out piece never advertises a saving
   const status = p.soldOut ? "Sold out" : p.isNew ? "New" : null;
   const H = headingLevel === 2 ? "h2" : "h3";
   return (
@@ -43,8 +43,8 @@ export function NfProductTile({ product: p, load, source = "nf", headingLevel = 
           {status && <span className="type-label-sm shrink-0 text-nf-ink">{status}</span>}
         </p>
         <H className="type-stm2 mt-1 line-clamp-2 text-nf-ink">{p.name}</H>
-        <p className={cn("mt-auto flex flex-wrap items-baseline gap-x-2 gap-y-0.5 pt-2 tabular-nums", p.soldOut && "opacity-60")}>
-          <span className="type-stb2 text-nf-ink">{inr(p.price)}</span>
+        <p className="mt-auto flex flex-wrap items-baseline gap-x-2 gap-y-0.5 pt-2 tabular-nums">
+          <span className={cn("type-stb2", p.soldOut ? "text-nf-muted" : "text-nf-ink")}>{inr(p.price)}</span>
           {save > 0 && (
             <>
               <s className="type-bs1 text-nf-mrp"><span className="sr-only">Was </span>{inr(p.mrp)}</s>
