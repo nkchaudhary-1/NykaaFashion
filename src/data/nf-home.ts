@@ -154,6 +154,11 @@ export const REVOLVE = {
 export const LUXE_FLOW = {
   eyebrow: "Nykaa Fashion / The considered edit", wordmark: "Luxe", tagline: "Less noise. More presence.",
   hero: { img: "nf/w/lux-hero", position: "50% 35%", alt: "A woman in an ivory suit seated in a stone archway" } satisfies FlowImg,
+  /** Tap a pin to see the piece (illustrative). x / y are % of the photograph. */
+  hotspots: [
+    { id: "blazer", x: 50, y: 40, name: "Ivory tailored blazer", price: 14900, meta: "Ivory · XS–XL", href: "/edits/luxe" },
+    { id: "pouch", x: 54, y: 74, name: "Soft drawstring pouch", price: 6900, meta: "Ecru · One size", href: "/c/women/bags" },
+  ],
   body: "Beautiful lines. Rich textures. A wardrobe that speaks softly and stays with you.",
   tiles: [
     { img: "nf/w/lux-a", position: "50% 30%", alt: "A woman in a black blazer and ivory skirt in a sunlit hall", label: "Sculpted to stay", cta: "Explore silhouettes", href: "/edits/luxe" },
@@ -208,6 +213,12 @@ export const BAGS = {
     { img: "nf/w/bag-mini", alt: "A pink top-handle bag on velvet", label: "Mini moments", cta: "Shop", href: "/c/women/bags" },
     { img: "nf/w/bag-hobo", alt: "A black buckled shoulder bag on a stone block", label: "Shoulder stories", cta: "Shop", href: "/c/women/bags" },
   ] satisfies FlowTile[],
+  /** Tap a marker on the hero to see the piece (illustrative). x / y are % of the photograph. */
+  hotspots: [
+    { id: "cherry", x: 31, y: 57, name: "Cherry top-handle", price: 2190, meta: "Cherry · One size", href: "/c/women/bags" },
+    { id: "wine", x: 52, y: 44, name: "Wine structured satchel", price: 2490, meta: "Wine · One size", href: "/c/women/bags" },
+    { id: "butter", x: 76, y: 55, name: "Butter-yellow tote", price: 2290, meta: "Butter · One size", href: "/c/women/bags" },
+  ],
   heading: "Your next plus-one",
   items: [
     { id: "tote", edit: "The daily carry", name: "Structured everyday tote", price: 2490, meta: "Chocolate · One size", href: "/c/women/bags", img: "nf/w/bag-p1", alt: "A structured chocolate-brown leather tote" },

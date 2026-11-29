@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import type { ReactNode } from "react";
-import { Reveal } from "@/components/ui/Reveal";
 import { cn } from "@/lib/cn";
 
 /**
@@ -14,16 +13,15 @@ import { cn } from "@/lib/cn";
 export const TONES = { white: "bg-white", warm: "bg-nf-warm", linen: "bg-nf-linen", sage: "bg-nf-sage", blush: "bg-nf-blush", pink: "bg-nf-pink", lilac: "bg-nf-lilac", sky: "bg-nf-sky" } as const;
 export type Tone = keyof typeof TONES;
 
-export function ModuleSection({ id, tone = "white", eyebrow, title, subtitle, action, children, bleed = false, hideTitle = false, className }: { id: string; tone?: Tone; /** small uppercase line above the title */ eyebrow?: string; title: string; subtitle?: string; action?: ReactNode; children: ReactNode; /** creative runs edge to edge; the header stays in the gutter */ bleed?: boolean; /** the creative carries its own visible headline — keep the h2 for screen readers */ hideTitle?: boolean; className?: string }) {
+export function ModuleSection({ id, tone = "white", eyebrow, title, subtitle, action, children, bleed = false, hideTitle = false, serif = false, className }: { id: string; tone?: Tone; /** small uppercase line above the title */ eyebrow?: string; title: string; subtitle?: string; action?: ReactNode; children: ReactNode; /** creative runs edge to edge; the header stays in the gutter */ bleed?: boolean; /** the creative carries its own visible headline — keep the h2 for screen readers */ hideTitle?: boolean; /** set the title in the editorial serif */ serif?: boolean; className?: string }) {
   const hid = `nf-${id}-title`;
   return (
     <section aria-labelledby={hid} data-module={id} className={cn(TONES[tone], "py-10 md:py-14 lg:py-20", className)}>
-      <Reveal>
         <div className="container-nf">
           <header className={cn("flex items-end justify-between gap-4", hideTitle ? "sr-only" : "mb-6 md:mb-8 lg:mb-10")}>
             <div className="min-w-0">
               {eyebrow && <p className="type-label-sm mb-2 text-nf-accent">{eyebrow}</p>}
-              <h2 id={hid} className="type-title text-nf-ink">{title}</h2>
+              <h2 id={hid} className={cn("text-nf-ink", serif ? "type-serif" : "type-title")}>{title}</h2>
               {subtitle && <p className="type-bl2 mt-2 text-nf-muted lg:type-bl1">{subtitle}</p>}
             </div>
             {action && <div className="shrink-0 pb-0.5">{action}</div>}
@@ -31,7 +29,6 @@ export function ModuleSection({ id, tone = "white", eyebrow, title, subtitle, ac
           {!bleed && children}
         </div>
         {bleed && children}
-      </Reveal>
     </section>
   );
 }

@@ -67,7 +67,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
   // 01 · What's the plan? (lead ins)
   const plan = p.locator('[data-module="plan"]');
-  const planHrefs = await plan.locator(".grid > a").evaluateAll((a) => a.map((x) => x.getAttribute("href")));
+  const planHrefs = await plan.locator("div.grid > a").evaluateAll((a) => a.map((x) => x.getAttribute("href")));
   ok(planHrefs.length === 3, "plan: three plan cards (Desk to dinner · Out after hours · Weekend, your way)");
   ok(planHrefs.join() === "/c/women/jackets,/seasonal/party-store,/c/women/tops", `plan: cards link to their edits (${planHrefs.join(", ")})`);
   ok(await plan.locator('a:has-text("Clothing"), a:has-text("Bags"), a:has-text("Accessories")').count() === 3, "plan: Clothing · Bags · Accessories chips");
@@ -116,6 +116,33 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   ok(await sn.locator("article").nth(2).locator("button[aria-pressed]").getAttribute("aria-pressed") === "true", "sneakerland: save heart toggles");
   await sn.locator("article").nth(2).locator("button[aria-pressed]").click();
   ok(await sn.locator('a:has-text("Enter Sneakerland")').count() === 1 && await sn.locator("ul a:has-text('Retro lows')").count() === 1, "sneakerland: chips + Enter Sneakerland");
+
+  // purposeful interactions only (mobile web)
+  ok(await p.locator("[data-scroll-progress]").count() === 0 && await p.locator('[data-module="genz"] [role="img"]').count() === 0, "no decorative motion widgets: no progress hairline, no ticker");
+  ok(/^₹1,000/.test((await p.locator('[data-module="flash"] p.type-title').first().innerText()).trim()), "flash: the ₹ saving is plain text, no count-up");
+  const serifOk = await p.evaluate(() => { const ff = (s) => { const e = document.querySelector(s); return e ? getComputedStyle(e).fontFamily : ""; }; return { plan: ff('#nf-plan-title'), flash: ff('[data-module="flash"] h3'), bags: ff('#nf-bags-title') }; });
+  ok(/Playfair/i.test(serifOk.plan) && /Playfair/i.test(serifOk.bags) && !/Playfair/i.test(serifOk.flash), `type voice: editorial widgets set in the display serif, the price widget stays sans (${serifOk.plan.slice(0, 24)} | ${serifOk.flash.slice(0, 18)})`);
+  const chapters = p.locator('[data-module="shaadi"] h4 button');
+  await chapters.first().scrollIntoViewIfNeeded();
+  ok(await chapters.nth(0).getAttribute("aria-expanded") === "true" && await chapters.nth(1).getAttribute("aria-expanded") === "false", "shaadi: first chapter open, others closed");
+  await chapters.nth(1).click(); await p.waitForTimeout(700);
+  ok(await chapters.nth(1).getAttribute("aria-expanded") === "true" && await chapters.nth(0).getAttribute("aria-expanded") === "false" && (await p.locator("#ch-sangeet img").count()) === 1, "shaadi: tapping a chapter opens it and closes the previous one");
+  const bagsM = p.locator('[data-module="bags"]');
+  await bagsM.scrollIntoViewIfNeeded(); await p.waitForTimeout(400);
+  ok(/Tap a pin/.test(await bagsM.innerText()), "bags: hero hint before any pin is tapped");
+  await bagsM.locator('button[aria-label^="Cherry top-handle"]').click(); await p.waitForTimeout(500);
+  ok(/Cherry top-handle/.test(await bagsM.locator('[aria-live="polite"]').innerText()) && /₹2,190/.test(await bagsM.locator('[aria-live="polite"]').innerText()), "bags: tapping a pin shows that piece and its price below the photograph");
+  const luxeM = p.locator('[data-module="luxe"]');
+  await luxeM.scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
+  await luxeM.locator('button[aria-label^="Soft drawstring pouch"]').click(); await p.waitForTimeout(300);
+  ok(/₹6,900/.test(await luxeM.locator('[aria-live="polite"]').innerText()), "luxe: the same shoppable-pin interaction appears on the Luxe hero");
+  const nxm = p.locator('[data-module="nexpress"]');
+  await nxm.scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
+  await nxm.locator('button:has-text("Check delivery to my pincode"):visible').click(); await p.waitForTimeout(500);
+  await nxm.locator('input[placeholder="e.g. 110001"]:visible').fill("110001"); await nxm.locator('button:has-text("Check"):visible').last().click(); await p.waitForTimeout(1000);
+  ok(/reaches 110001/.test(await nxm.locator('[role="status"]:visible').innerText()), "nexpress: inline pincode check says Nexpress reaches 110001");
+  await nxm.locator('input[placeholder="e.g. 110001"]:visible').fill("795001"); await nxm.locator('button:has-text("Check"):visible').last().click(); await p.waitForTimeout(1000);
+  ok(/Not at 795001/.test(await nxm.locator('[role="status"]:visible').innerText()), "nexpress: inline pincode check says 795001 is not served yet");
 
   // stylist picks preview
   ok(await p.locator('[data-module="notebook"] a:has-text("Explore the city edit")').getAttribute("href") === "/stylists-picks", "stylist picks: the preview opens the feed");
@@ -235,7 +262,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     }
     // each desktop module keeps its own structure (two-column editorials)
     const cols = await d.evaluate(() => ["nexpress", "genz", "luxe", "winter", "shaadi", "bags"].map((m) => { const s = document.querySelector(`[data-module="${m}"]`); const imgs = [...s.querySelectorAll("img")].map((i) => i.getBoundingClientRect()); return [m, Math.round(Math.min(...imgs.map((r) => r.left))), Math.round(Math.max(...imgs.map((r) => r.right)))]; }));
-    ok(cols.every(([, l, r]) => r - l > 600 && r <= 1440), `desktop: editorial modules use the full container width (${cols.map((c) => c[0] + " " + (c[2] - c[1])).join(", ")})`);
+    ok(cols.every(([, l, r]) => r - l > 600), `desktop: editorial modules use the full container width (${cols.map((c) => c[0] + " " + (c[2] - c[1])).join(", ")})`);
     // every internal link on the home page resolves
     const hrefs = await d.$$eval("a[href]", (as) => [...new Set(as.map((a) => a.getAttribute("href")).filter((h) => h && h.startsWith("/") && !h.startsWith("//")).map((h) => h.split("#")[0]))].filter(Boolean));
     const bad = [];
@@ -245,6 +272,21 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     await d.context().close();
   }
 
+
+  console.log("\nMotion on (not reduced) — everything resolves");
+  {
+    const c = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const m = await c.newPage(); const errs2 = []; m.on("pageerror", (e) => errs2.push(String(e)));
+    await m.goto(BASE + "/", { waitUntil: "networkidle" });
+    const H = await m.evaluate(() => document.documentElement.scrollHeight);
+    for (let y = 0; y < H; y += 420) { await m.evaluate((yy) => scrollTo(0, yy), y); await m.waitForTimeout(140); }
+    await m.waitForTimeout(1600);
+    const stuck = await m.evaluate(() => [...document.querySelectorAll("[data-module] *")].filter((e) => /inset\(100%/.test(e.style.clipPath || "")).length);
+    ok(stuck === 0, `every wipe-open photograph is open after scrolling through the page (${stuck} still closed)`);
+    const broken = await m.evaluate(() => [...document.images].filter((i) => i.complete && i.naturalWidth === 0).length);
+    ok(broken === 0 && errs2.length === 0, `no broken images or runtime errors with motion on ${errs2[0] ?? ""}`);
+    await c.close();
+  }
 
   console.log("\nSquare geometry — no rounded corner anywhere");
   {

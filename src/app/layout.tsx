@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Inter, Instrument_Serif } from "next/font/google";
+import { Geist, Geist_Mono, Inter, Instrument_Serif, Playfair_Display } from "next/font/google";
 import { Suspense } from "react";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
@@ -21,6 +21,8 @@ import { ToastRegion } from "@/components/ui/ToastRegion";
 const geist = Geist({ subsets: ["latin", "latin-ext"], variable: "--font-geist", display: "swap" });
 // Inter belongs to the Home 2027 experience only (Typography Rules); it is never preloaded, so legacy pages pay nothing for it.
 const inter = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-inter", display: "swap", preload: false });
+// Home 2027 display serif — the Widgets-page frames set their editorial titles in Playfair Display. Home 2027 only; never preloaded (₹ is not in its subset, so the stack falls back to Inter for it).
+const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-playfair", display: "swap", preload: false });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap", preload: false });
 const instrument = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-instrument", display: "swap" });
 
@@ -44,7 +46,7 @@ function HeaderFallback() {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geist.variable} ${mono.variable} ${instrument.variable} ${inter.variable}`}>
+    <html lang="en" className={`${geist.variable} ${mono.variable} ${instrument.variable} ${inter.variable} ${playfair.variable}`}>
       <body>
         <a href="#main" className="sr-only z-[100] bg-ink px-4 py-3 text-bone focus:not-sr-only focus:fixed focus:left-3 focus:top-3">
           Skip to content

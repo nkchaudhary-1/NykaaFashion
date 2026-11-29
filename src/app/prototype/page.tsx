@@ -40,7 +40,7 @@ export default function PrototypePage() {
 
             <section aria-labelledby="stage">
               <h2 id="stage" className="display-sm">North Star vs this build</h2>
-              <div className="mt-6 overflow-x-auto">
+              <div className="mt-6 overflow-x-auto" tabIndex={0} role="region" aria-label="North Star versus this build">
                 <table className="w-full min-w-[560px] border-collapse text-left text-[14px]">
                   <caption className="sr-only">North Star versus the v1 prototype</caption>
                   <thead><tr className="border-b border-ink text-[11px] uppercase tracking-[0.12em] text-ink-3"><th scope="col" className="py-3 pr-4 font-medium">Decision</th><th scope="col" className="py-3 pr-4 font-medium">North Star</th><th scope="col" className="py-3 font-medium">This prototype</th></tr></thead>

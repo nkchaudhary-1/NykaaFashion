@@ -421,3 +421,31 @@ input[type="radio"], input[type="checkbox"] { border-radius: revert !important; 
 @media (min-width: 64rem) { :root { --nf-gut: 32px; } }
 @utility edge-l { padding-left: max(var(--nf-gut), calc((100% - 1344px) / 2 + var(--nf-gut))); }
 @utility edge-r { padding-right: max(var(--nf-gut), calc((100% - 1344px) / 2 + var(--nf-gut))); }
+
+/* Hotspot marker: a square outline that breathes outward to hint that the marker is tappable. */
+@keyframes nfping { 0% { transform: scale(1); opacity: 0.8; } 100% { transform: scale(2); opacity: 0; } }
+@utility nf-ping { animation: nfping 1.9s ease-out 3; }
+@media (prefers-reduced-motion: reduce) { .nf-ping { animation: none !important; } }
+
+/* Editorial display serif (Widgets-page frames: Playfair Display). Sans stays the voice for UI, price and the youth widgets. */
+@utility type-serif {
+  font-family: var(--font-playfair), "Playfair Display", Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  font-size: clamp(30px, 4.6vw, 56px);
+  line-height: 1.06;
+  letter-spacing: -0.015em;
+}
+@utility type-serif-sm {
+  font-family: var(--font-playfair), "Playfair Display", Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+}
+@utility type-serif-wide {
+  font-family: var(--font-playfair), "Playfair Display", Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  font-size: clamp(64px, 16vw, 150px);
+  line-height: 0.92;
+  letter-spacing: 0.1em;
+}
