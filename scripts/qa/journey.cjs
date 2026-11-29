@@ -44,16 +44,20 @@ const settle = async (page) => {
 
   console.log(`\nJourney — ${mobile ? "mobile" : "desktop"} — ${BASE}`);
 
-  await step("Home renders the editorial hero", async () => {
+  await step("Home renders the hero, L2 lead-ins and offer strip", async () => {
     await page.goto(BASE + "/", { waitUntil: "networkidle" });
-    await page.getByRole("heading", { level: 1 }).first().waitFor();
+    await page.getByRole("heading", { level: 1 }).first().waitFor({ state: "attached" });
     const h1 = await page.getByRole("heading", { level: 1 }).first().innerText();
-    if (!/Block-?\s*Print/i.test(h1)) throw new Error(`unexpected h1: ${h1}`);
+    if (!/Nykaa Fashion/i.test(h1)) throw new Error(`unexpected h1: ${h1}`);
+    await page.getByRole("heading", { name: "A fresh point of view" }).first().waitFor();
+    await page.getByRole("heading", { name: "Find your next favourite" }).waitFor();
+    await page.getByRole("link", { name: /A little extra for you/i }).waitFor();
   });
 
   await step("Primary nav → Edits → Hidden Gems", async () => {
     if (mobile) {
-      await page.getByRole("link", { name: "Edits", exact: true }).last().click();
+      await page.getByRole("button", { name: "Open menu" }).click();
+      await page.getByRole("dialog", { name: "Shop" }).getByRole("link", { name: "Edits", exact: true }).click();
       await page.waitForURL(/\/edits$/);
       await page.getByRole("link", { name: /Hidden Gems/ }).first().click();
     } else {
@@ -226,9 +230,11 @@ const settle = async (page) => {
     await page.getByRole("dialog", { name: /Quick view/ }).waitFor();
   });
 
-  await step("Deal intent via sale link promotes the Offer Edit on Home", async () => {
+  await step("Deal intent via sale link promotes savings (Splurge) to the top of Home", async () => {
     await page.goto(BASE + "/?ref=sale", { waitUntil: "networkidle" });
-    await page.getByText("You’re looking for offers").waitFor({ timeout: 8000 });
+    await page.locator('[data-module="splurge"]').waitFor({ timeout: 8000 });
+    const order = await page.$$eval("[data-module]", (e) => e.map((x) => x.getAttribute("data-module")));
+    eq(order[1], "splurge", "first module after the lead-ins");
   });
 
   await step("404 page is editorial and navigable", async () => {

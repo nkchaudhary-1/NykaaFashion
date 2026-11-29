@@ -7,8 +7,9 @@
 
 @theme {
   /* type */
-  --font-sans: var(--font-geist), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-display: var(--font-instrument), var(--font-geist), ui-serif, Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* Headings use the same family (Typography Rules are Inter-only). One token — point it at a serif to restyle every title. */
+  --font-display: var(--font-sans);
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* neutrals — warm paper */
@@ -47,6 +48,23 @@
   --color-festive: #7a1936;
   --color-marigold: #e3a31a;
   --color-festive-tint: #f4dedb;
+
+  /* Home 2027 (docs/HOME_2027.md) — module surfaces + ink, sampled from the Figma Proposed frames */
+  --color-nf-ink: #191919;
+  --color-nf-muted: #686565;
+  --color-nf-hair: #efefef;
+  --color-nf-dark: #272421;
+  --color-nf-warm: #f7f4f1;
+  --color-nf-linen: #f3efea;
+  --color-nf-sage: #e8ede7;
+  --color-nf-blush: #f5efeb;
+  --color-nf-offer: #f4e9e8;
+  --color-nf-offer-ink: #643a3a;
+  --color-nf-save: #216c54;
+  --color-nf-mrp: #6b6b6b;
+  --color-nf-exp: #173e2d;
+  --color-nf-exp-ink: #1c2920;
+  --color-nf-exp-sub: #3e5145;
 
   /* breakpoints — PRD §7.3: mobile ≤600, tablet 600–1024, desktop ≥1024 */
   --breakpoint-sm: 37.5rem;
@@ -146,6 +164,15 @@ img { -webkit-user-drag: none; }
   margin-inline: auto;
   padding-inline: var(--gutter);
 }
+/* Home 2027 content column: 1280 content + gutters 16 / 24 / 32 (spacing scale: multiples of 2) */
+@utility container-nf {
+  width: 100%;
+  max-width: 1344px;
+  margin-inline: auto;
+  padding-inline: 16px;
+  @media (min-width: 48rem) { padding-inline: 24px; }
+  @media (min-width: 64rem) { padding-inline: 32px; }
+}
 @utility scrollbar-none {
   scrollbar-width: none;
   &::-webkit-scrollbar { display: none; }
@@ -157,39 +184,64 @@ img { -webkit-user-drag: none; }
 /* ── Typography ───────────────────────────────────────────────── */
 @utility display-xl {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 600;
   font-size: clamp(3.25rem, 9.2vw, 9rem);
   line-height: 0.92;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.035em;
 }
 @utility display-lg {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 600;
   font-size: clamp(2.6rem, 6.2vw, 5.75rem);
   line-height: 0.96;
-  letter-spacing: -0.022em;
+  letter-spacing: -0.03em;
 }
 @utility display-md {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 600;
   font-size: clamp(2.1rem, 4.2vw, 3.75rem);
   line-height: 1;
-  letter-spacing: -0.018em;
+  letter-spacing: -0.028em;
 }
 @utility display-sm {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 600;
   font-size: clamp(1.65rem, 2.6vw, 2.4rem);
   line-height: 1.05;
-  letter-spacing: -0.012em;
+  letter-spacing: -0.022em;
 }
 @utility display-xs {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 600;
   font-size: 1.35rem;
   line-height: 1.15;
-  letter-spacing: -0.006em;
+  letter-spacing: -0.015em;
 }
+/* ── Typography Rules — 17 Inter styles (Figma NFHP26 · Typography Rules) ───────────────────────────────────
+   Pairings the spec allows:  H1·32×B16 hero · H2·24×B16/B14 section · H3·20×B16/B14 card · H4·16×B14/B12 widget ·
+   H5·14×B12/B10 label · STB|STM·16×B14/B12 · STB|STM·14×B14/B12 · STB|STM·12×B10 · three-level H1|H2|H3|H4 × STB|STM × B.
+   Line-heights are the spec's percentages; letter-spacing is in px as specified. "STM" = Subtitle Medium (500): the spec's
+   style names say MED while its weight row reads Semi Bold — we follow the name (and the earlier Typography page: Inter Medium). */
+@utility type-h1  { font-family: var(--font-sans); font-weight: 600; font-size: 32px; line-height: 124%; letter-spacing: -0.25px; }
+@utility type-h2  { font-family: var(--font-sans); font-weight: 600; font-size: 24px; line-height: 124%; letter-spacing: -0.25px; }
+@utility type-h3  { font-family: var(--font-sans); font-weight: 600; font-size: 20px; line-height: 120%; letter-spacing: -0.25px; }
+@utility type-h4  { font-family: var(--font-sans); font-weight: 600; font-size: 16px; line-height: 120%; letter-spacing: -0.2px; }
+@utility type-h5  { font-family: var(--font-sans); font-weight: 600; font-size: 14px; line-height: 112%; letter-spacing: -0.2px; }
+@utility type-stb1 { font-family: var(--font-sans); font-weight: 600; font-size: 16px; line-height: 120%; letter-spacing: -0.25px; }
+@utility type-stb2 { font-family: var(--font-sans); font-weight: 600; font-size: 14px; line-height: 120%; letter-spacing: -0.25px; }
+@utility type-stb3 { font-family: var(--font-sans); font-weight: 600; font-size: 12px; line-height: 116%; letter-spacing: -0.25px; }
+@utility type-stm1 { font-family: var(--font-sans); font-weight: 500; font-size: 16px; line-height: 120%; letter-spacing: -0.25px; }
+@utility type-stm2 { font-family: var(--font-sans); font-weight: 500; font-size: 14px; line-height: 120%; letter-spacing: -0.25px; }
+@utility type-stm3 { font-family: var(--font-sans); font-weight: 500; font-size: 12px; line-height: 116%; letter-spacing: -0.25px; }
+@utility type-bl1 { font-family: var(--font-sans); font-weight: 400; font-size: 16px; line-height: 140%; letter-spacing: -0.25px; }
+@utility type-bl2 { font-family: var(--font-sans); font-weight: 400; font-size: 14px; line-height: 140%; letter-spacing: -0.25px; }
+@utility type-bs1 { font-family: var(--font-sans); font-weight: 400; font-size: 12px; line-height: 130%; letter-spacing: 0; }
+@utility type-bs2 { font-family: var(--font-sans); font-weight: 400; font-size: 10px; line-height: 130%; letter-spacing: 0; }
+@utility type-label-lg { font-family: var(--font-sans); font-weight: 600; font-size: 12px; line-height: 130%; letter-spacing: 0; text-transform: uppercase; }
+@utility type-label-sm { font-family: var(--font-sans); font-weight: 600; font-size: 10px; line-height: 130%; letter-spacing: 0; text-transform: uppercase; }
+/* The one extension to the scale: hero headline on desktop only (the spec stops at 32px, which undersells a 1440px hero). Mobile stays H1·32. */
+@utility type-display { font-family: var(--font-sans); font-weight: 600; font-size: clamp(32px, 3.6vw, 56px); line-height: 112%; letter-spacing: -0.5px; }
+
 @utility eyebrow {
   font-size: 0.6875rem;
   line-height: 1;
@@ -261,6 +313,8 @@ input[type="number"] { -moz-appearance: textfield; }
 /* native range tidy-up */
 input[type="range"] { accent-color: var(--color-ink); }
 
+@keyframes nfbar { from { width: 0; } to { width: 100%; } }
+
 /* Scroll-snap rails */
 .snap-x-rail { scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); }
 .snap-x-rail > * { scroll-snap-align: start; }
@@ -280,6 +334,18 @@ html[data-scroll-lock="true"] body { padding-right: var(--sbw, 0px); }
   }
   .skeleton { animation: none; }
 }
+
+/* First scroll on short phones (≤700px tall, e.g. 360×640): hero + L2 lead-ins + a peek of the coupon strip must still fit. */
+@media (max-width: 47.99rem) and (max-height: 700px) {
+  .nf-s-hero-img { height: clamp(104px, 21svh, 160px); }
+  .nf-s-cap { padding-top: 12px; padding-bottom: 16px; }
+  .nf-s-hide { display: none; }
+  .nf-s-lead-pad { padding-top: 16px; padding-bottom: 8px; }
+  .nf-s-tile { aspect-ratio: 1 / 1; }
+}
+
+/* Home 2027 ends on a module, not a page gutter: the footer's top margin would show as a bone-coloured seam */
+body:has([data-nf-home]) footer { margin-top: 0; }
 
 /* Bottom nav is hidden on PDP / checkout */
 html[data-nonav="true"] { --bottom-nav-h: 0px; }

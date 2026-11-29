@@ -5,7 +5,7 @@ const BASE = process.argv.find((a) => a.startsWith("http")) ?? "http://localhost
 const wi = process.argv.indexOf("--widths");
 const WIDTHS = wi > -1 ? process.argv[wi + 1].split(",").map(Number) : [360, 390, 820, 1280];
 const PAGES = [
-  "/", "/discover", "/discover/the-block-print-revival", "/edits", "/edits/hidden-gems", "/edits/the-offer-edit", "/c/women", "/c/women/dresses", "/c/home/cushions",
+  "/", "/discover", "/stylists-picks", "/seasonal/winter-edit", "/seasonal/party-store", "/seasonal/nykaa-wali-shaadi", "/global/revolve", "/global/darveys", "/global/global-store", "/nexpress",  "/discover/the-block-print-revival", "/edits", "/edits/hidden-gems", "/edits/the-offer-edit", "/c/women", "/c/women/dresses", "/c/home/cushions",
   "/p/poppy-smocked-midi-dress", "/p/satin-corset-top", "/p/sequin-slip-mini", "/search?q=kurta", "/search?q=zzzz", "/brands", "/brands/ajrakh-and-ash", "/offers", "/wishlist", "/bag",
   "/login", "/help", "/prototype", "/info/shipping",
 ];

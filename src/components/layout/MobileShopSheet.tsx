@@ -34,6 +34,9 @@ export function MobileShopSheet() {
         ))}
         <ul className="mt-6 grid grid-cols-1 gap-1 border-t border-line pt-4">
           {[
+            ["/edits", "Edits"],
+            ["/discover", "Discover — Style Files"],
+            ["/stylists-picks", "The Stylist’s Notebook"],
             ["/edits/new-in", "New in"],
             ["/brands", "All labels A–Z"],
             ["/offers", "Offers"],

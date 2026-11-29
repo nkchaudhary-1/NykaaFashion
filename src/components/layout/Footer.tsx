@@ -11,7 +11,7 @@ export function Footer() {
           <div>
             <Logo onDark />
             <p className="display-sm mt-8 max-w-[18ch] text-bone">
-              Taste, <em className="text-gold">not</em> discount.
+              Style, <em className="text-gold">edited</em> for you.
             </p>
             <p className="mt-4 max-w-sm text-[14px] leading-relaxed text-bone/65">Hidden Gems, Luxe, the Responsible Edit and our own labels — edited, so you don’t have to scroll.</p>
             <NewsletterForm />

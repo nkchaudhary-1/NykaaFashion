@@ -1,20 +1,27 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Compass, Home, LayoutGrid, Layers, ShoppingBag } from "lucide-react";
+import { LayoutGroup, motion } from "framer-motion";
+import { Heart, Home, Search, Store } from "lucide-react";
 import { useEffect } from "react";
 import { CountBadge } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
-import { bagStore } from "@/stores/commerce";
-import { setUI } from "@/stores/ui";
+import { wishlistStore } from "@/stores/commerce";
+import { setUI, useUI } from "@/stores/ui";
 
 // On product pages the sticky add-to-bag bar owns the bottom edge; checkout is focused and distraction-free.
 const HIDE_ON = [/^\/p\//, /^\/checkout/];
 
+/**
+ * Mobile bottom navigation — Figma "Homepage first scroll": Home · Search · Wishlist · Stores.
+ * Search opens the search overlay; Stores is the brand directory. The bag stays in the header; categories live in the header menu.
+ * 56px bar + safe-area inset, 44px+ targets, a sliding indicator, and a count on the wishlist.
+ */
 export function BottomNav() {
   const pathname = usePathname();
-  const count = useStore(bagStore).lines.reduce((n, l) => n + l.qty, 0);
+  const { searchOpen } = useUI();
+  const saved = useStore(wishlistStore).length;
   const hidden = HIDE_ON.some((r) => r.test(pathname));
   useEffect(() => {
     document.documentElement.dataset.nonav = hidden ? "true" : "";
@@ -24,42 +31,46 @@ export function BottomNav() {
   }, [hidden]);
   if (hidden) return null;
 
-  const cell = "relative flex h-full flex-col items-center justify-center gap-1 text-[10.5px] font-medium tracking-wide transition-colors";
-  const active = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  const is = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
+  const current = searchOpen ? "search" : is("/") ? "home" : is("/wishlist") ? "wishlist" : is("/brands") ? "stores" : null;
+  const cell = "relative flex h-full w-full flex-col items-center justify-center gap-1 type-bs2 font-medium transition-colors duration-200 active:scale-[0.96]";
+
   const items = [
-    { href: "/", label: "Home", Icon: Home },
-    { href: "/discover", label: "Discover", Icon: Compass },
-    { href: "/edits", label: "Edits", Icon: Layers },
-  ];
+    { id: "home", label: "Home", Icon: Home, href: "/" },
+    { id: "search", label: "Search", Icon: Search, onClick: () => setUI({ searchOpen: true }) },
+    { id: "wishlist", label: "Wishlist", Icon: Heart, href: "/wishlist", badge: saved },
+    { id: "stores", label: "Stores", Icon: Store, href: "/brands" },
+  ] as const;
+
   return (
-    <nav aria-label="Primary mobile" className="fixed inset-x-0 bottom-0 z-50 border-t border-line bg-bone/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
-      <ul className="grid h-[var(--bottom-nav-h)] grid-cols-5">
-        {items.map(({ href, label, Icon }) => (
-          <li key={href}>
-            <Link href={href} aria-current={active(href) ? "page" : undefined} className={cn(cell, active(href) ? "text-ink" : "text-ink-3")}>
-              <Icon size={22} strokeWidth={active(href) ? 1.9 : 1.4} aria-hidden />
-              {label}
-              {active(href) && <span aria-hidden className="absolute top-0 h-0.5 w-8 bg-ink" />}
-            </Link>
-          </li>
-        ))}
-        <li>
-          <button type="button" onClick={() => setUI({ menuOpen: true })} aria-haspopup="dialog" className={cn(cell, "w-full text-ink-3")}>
-            <LayoutGrid size={22} strokeWidth={1.4} aria-hidden />
-            Shop
-          </button>
-        </li>
-        <li>
-          <Link href="/bag" aria-current={active("/bag") ? "page" : undefined} className={cn(cell, active("/bag") ? "text-ink" : "text-ink-3")}>
-            <span className="relative">
-              <ShoppingBag size={22} strokeWidth={active("/bag") ? 1.9 : 1.4} aria-hidden />
-              {count > 0 && <CountBadge n={count} className="-right-2.5 -top-1.5" />}
-            </span>
-            Bag{count > 0 && <span className="sr-only">, {count} items</span>}
-            {active("/bag") && <span aria-hidden className="absolute top-0 h-0.5 w-8 bg-ink" />}
-          </Link>
-        </li>
-      </ul>
+    <nav aria-label="Primary mobile" className="fixed inset-x-0 bottom-0 z-50 border-t border-nf-hair bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
+      <LayoutGroup id="nf-bottom-nav">
+        <ul className="grid h-[var(--bottom-nav-h)] grid-cols-4">
+          {items.map((it) => {
+            const on = current === it.id;
+            const inner = (
+              <>
+                {on && <motion.span layoutId="nf-bn-bar" aria-hidden className="absolute top-0 h-0.5 w-8 bg-nf-ink" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
+                <span className="relative">
+                  <it.Icon size={22} strokeWidth={on ? 1.9 : 1.5} aria-hidden />
+                  {"badge" in it && it.badge > 0 && <CountBadge n={it.badge} className="-right-2.5 -top-1.5" />}
+                </span>
+                {it.label}
+                {"badge" in it && it.badge > 0 && <span className="sr-only">, {it.badge} saved</span>}
+              </>
+            );
+            return (
+              <li key={it.id}>
+                {"href" in it ? (
+                  <Link href={it.href} aria-current={on ? "page" : undefined} className={cn(cell, on ? "text-nf-ink" : "text-nf-muted")}>{inner}</Link>
+                ) : (
+                  <button type="button" aria-haspopup="dialog" onClick={it.onClick} className={cn(cell, on ? "text-nf-ink" : "text-nf-muted")}>{inner}</button>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </LayoutGroup>
     </nav>
   );
 }

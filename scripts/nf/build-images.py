@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""
+Nykaa Home 2027 — image pipeline.
+
+Turns the photographs from the Figma library "Nykaa Fashion New Look 2027" (Images page) into the files the app reads:
+
+  1. products   Product-set keys in the library equal catalogue ids, so each photo replaces that product's procedural
+                v1-front, and v1-alt / v1-detail become crops of the same photograph (4:5, 960×1200).
+  2. cutouts    Backgrounds removed with rembg (isnet-general-use) → transparent WebP in public/img/nf/cut-*.
+  3. scenes     Wide / portrait editorial images → public/img/nf/<name>.webp (+ tiny blur placeholder).
+  4. guides     Tight 4:5 crops used by the Style-guides tiles.
+
+Everything is registered in src/data/generated/image-meta.json (w, h, avg, blur) so <Img> reserves space and shows a
+tonal placeholder. Raw downloads are not committed; `--raw` points at a folder of `<set>/NN.jpg` (same numbering as
+MANIFEST below, which records provenance: library set + position).
+
+    pip install rembg onnxruntime pillow numpy
+    python3 scripts/nf/build-images.py --raw /path/to/raw [--only products,cutouts,scenes,guides]
+"""
+import argparse, base64, io, json, os, sys
+from pathlib import Path
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[2]
+PUB = ROOT / "public" / "img"
+META = ROOT / "src" / "data" / "generated" / "image-meta.json"
+
+# ── provenance: library set → {position: catalogue product id} ─────────────────────────────────────────────────
+PRODUCTS = {
+    "dresses":  {1: "twd-02", 2: "twd-03", 3: "twd-01", 4: "twd-05", 5: "twd-06", 6: "twd-04", 7: "rsv-01", 8: "rsv-03", 9: "twd-07", 10: "ind-02", 11: "mau-01"},
+    "indian":   {1: "lik-01", 2: "lik-02", 3: "lik-04", 4: "aja-02", 5: "noo-01", 6: "lik-05", 7: "aja-01", 8: "lik-03", 9: "kor-01", 10: "til-01", 11: "maa-04", 12: "maa-01", 13: "maa-03", 14: "maa-02", 15: "noo-02"},
+    "bags":     {1: "ves-01", 2: "rsv-05", 3: "pip-03", 4: "gaj-04", 5: "til-03", 6: "ves-03"},
+    "tops":     {1: "rsv-02", 2: "jun-02", 3: "nyk-04", 4: "kor-02", 5: "nyk-01", 6: "jun-04"},
+    "trousers": {1: "hav-01", 2: "jun-03", 3: "hav-02", 4: "nyk-02", 5: "aja-03", 6: "mau-03", 7: "jun-01", 8: "jun-05"},
+    "knit":     {1: "mir-03", 2: "nyk-03", 3: "mir-01", 4: "loo-04", 5: "mir-02"},
+    "jackets":  {1: "mau-02", 2: "noo-03", 3: "hav-03"},
+}
+# where the "detail" crop is centred (fraction of height) — trousers/skirts read best at the hem, bags at the centre
+DETAIL_CY = {"trousers": 0.64, "bags": 0.5}
+
+CUTOUTS = {  # name → (set, position)
+    "cut-trend-lead": ("dresses", 11), "cut-trend-a": ("knit", 2), "cut-trend-b": ("indian", 5),
+    "cut-cat-western": ("jackets", 1), "cut-cat-indian": ("indian", 14), "cut-cat-acc": ("bags", 3),
+    "cut-nexpress": ("dresses", 6),
+    "cut-look-1": ("tops", 2), "cut-look-2": ("indian", 10), "cut-look-3": ("trousers", 3), "cut-look-4": ("knit", 5),
+    "cut-look-5": ("dresses", 7), "cut-look-6": ("trousers", 5), "cut-look-7": ("jackets", 2), "cut-look-8": ("bags", 5),
+}
+SCENES = {  # name → (set, position, max width)
+    "hero-1": ("home", 2, 1600), "hero-2": ("home", 1, 1600), "hero-3": ("edits", 1, 1600),
+    "brand-aachho": ("home", 4, 1400), "brand-dune": ("edits", 3, 1400), "brand-haven": ("edits", 6, 1400),
+    "season-winter": ("newnext", 3, 1200), "season-party": ("home", 3, 1400), "season-shaadi": ("edits", 4, 1400),
+    "luxe-hero": ("newnext", 4, 1200), "global-hero": ("edits", 2, 1400),
+    "global-revolve": ("newnext", 18, 1400), "global-hidden": ("edits", 9, 1400), "global-store": ("newnext", 13, 1400),
+    "nexpress-hero": ("popups", 3, 1400), "nexpress-open": ("popups", 1, 1400),
+}
+GUIDES = {  # name → (set, position, scale, cx, cy)
+    "guide-work": ("jackets", 1, 0.62, 0.5, 0.36), "guide-weekend": ("tops", 6, 0.62, 0.5, 0.38),
+    "guide-occasion": ("dresses", 7, 0.62, 0.5, 0.40), "guide-finish": ("bags", 2, 0.75, 0.5, 0.52),
+}
+
+
+def load(raw: Path, s: str, i: int) -> Image.Image:
+    for ext in ("jpg", "png", "webp"):
+        p = raw / s / f"{i:02d}.{ext}"
+        if p.exists():
+            return Image.open(p).convert("RGB")
+    raise FileNotFoundError(f"{s}/{i:02d}")
+
+
+def avg_hex(im: Image.Image) -> str:
+    r, g, b = im.convert("RGB").resize((1, 1), Image.LANCZOS).getpixel((0, 0))
+    return f"#{r:02x}{g:02x}{b:02x}"
+
+
+def blur_uri(im: Image.Image) -> str:
+    t = im.convert("RGB").copy()
+    t.thumbnail((24, 24))
+    buf = io.BytesIO()
+    t.save(buf, "WEBP", quality=40)
+    return "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
+def crop(im: Image.Image, scale: float, cx: float, cy: float, ratio: float = 0.8) -> Image.Image:
+    """`scale` = crop height as a fraction of the image height; ratio = w/h; centre at (cx, cy) fractions, clamped inside."""
+    W, H = im.size
+    h = min(H, scale * H)
+    w = h * ratio
+    if w > W:
+        w = W; h = w / ratio
+    x0 = min(max(cx * W - w / 2, 0), W - w)
+    y0 = min(max(cy * H - h / 2, 0), H - h)
+    return im.crop((round(x0), round(y0), round(x0 + w), round(y0 + h)))
+
+
+def fit45(im: Image.Image, w=960, h=1200) -> Image.Image:
+    """centre-crop to 4:5 then resize"""
+    return crop(im, 1.0, 0.5, 0.5, w / h).resize((w, h), Image.LANCZOS)
+
+
+def save(im: Image.Image, path: Path, q=82, alpha=False):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    im.save(path, "WEBP", quality=q, method=6, **({"exact": True} if alpha else {}))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--raw", required=True)
+    ap.add_argument("--only", default="products,cutouts,scenes,guides")
+    a = ap.parse_args()
+    raw, only = Path(a.raw), set(a.only.split(","))
+    text = META.read_text()
+    meta = json.loads(text)
+    pretty = text.count("\n") > 5
+    stats = {"products": 0, "cutouts": 0, "scenes": 0, "guides": 0, "skipped": []}
+
+    if "products" in only:
+        for s, m in PRODUCTS.items():
+            for i, pid in m.items():
+                d = PUB / "products" / pid
+                if not d.exists():
+                    stats["skipped"].append(pid); continue
+                im = load(raw, s, i)
+                front = fit45(im)
+                alt = crop(im, 0.80, 0.5, 0.46).resize((960, 1200), Image.LANCZOS)
+                det = crop(im, 0.55 if s != "bags" else 0.6, 0.5, DETAIL_CY.get(s, 0.38)).resize((960, 1200), Image.LANCZOS)
+                for shot, img in (("front", front), ("alt", alt), ("detail", det)):
+                    save(img, d / f"v1-{shot}.webp", q=80)
+                    meta[f"products/{pid}/v1-{shot}"] = {"w": 960, "h": 1200, "avg": avg_hex(img)}
+                stats["products"] += 1
+
+    if "cutouts" in only:
+        from rembg import new_session, remove
+        sess = new_session("isnet-general-use")
+        for name, (s, i) in CUTOUTS.items():
+            out = remove(load(raw, s, i), session=sess).convert("RGBA")
+            r, g, b, al = out.split()
+            al = al.point(lambda v: 0 if v < 12 else min(255, int((v - 12) * 1.06)))  # trim faint halo
+            out = Image.merge("RGBA", (r, g, b, al))
+            bb = al.point(lambda v: 255 if v > 40 else 0).getbbox()
+            if bb:
+                px = round(0.02 * out.height)
+                out = out.crop((max(bb[0] - px, 0), max(bb[1] - px, 0), min(bb[2] + px, out.width), min(bb[3] + px, out.height)))
+            if out.height > 1200:
+                out = out.resize((round(out.width * 1200 / out.height), 1200), Image.LANCZOS)
+            save(out, PUB / "nf" / f"{name}.webp", q=88, alpha=True)
+            meta[f"nf/{name}"] = {"w": out.width, "h": out.height, "avg": "transparent"}
+            stats["cutouts"] += 1
+
+    if "scenes" in only:
+        for name, (s, i, mw) in SCENES.items():
+            im = load(raw, s, i)
+            if im.width > mw:
+                im = im.resize((mw, round(im.height * mw / im.width)), Image.LANCZOS)
+            save(im, PUB / "nf" / f"{name}.webp", q=78)
+            meta[f"nf/{name}"] = {"w": im.width, "h": im.height, "avg": avg_hex(im), "blur": blur_uri(im)}
+            stats["scenes"] += 1
+
+    if "guides" in only:
+        for name, (s, i, sc, cx, cy) in GUIDES.items():
+            im = crop(load(raw, s, i), sc, cx, cy).resize((800, 1000), Image.LANCZOS)
+            save(im, PUB / "nf" / f"{name}.webp", q=80)
+            meta[f"nf/{name}"] = {"w": 800, "h": 1000, "avg": avg_hex(im)}
+            stats["guides"] += 1
+
+    META.write_text(json.dumps(meta, indent=2) + "\n" if pretty else json.dumps(meta, separators=(",", ":")))
+    print(json.dumps(stats))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

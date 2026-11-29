@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { HomeClient } from "@/components/home/HomeClient";
+import { Home2027 } from "@/components/nf/Home2027";
 
-export const metadata: Metadata = { title: { absolute: "Nykaa Fashion — discover by taste, not discount" } };
+export const metadata: Metadata = { title: { absolute: "Nykaa Fashion — a fresh point of view" } };
 
 export default function HomePage() {
-  return <HomeClient />;
+  return <Home2027 />;
 }

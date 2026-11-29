@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { Geist_Mono, Inter } from "next/font/google";
 import { Suspense } from "react";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
@@ -17,15 +17,14 @@ import { QuickViewHost } from "@/components/product/QuickView";
 import { SizeGuideHost } from "@/components/product/SizeGuideDialog";
 import { ToastRegion } from "@/components/ui/ToastRegion";
 
-// ₹ lives in latin-ext for Geist; Instrument Serif has no ₹ so the stack falls back to Geist for it.
-const geist = Geist({ subsets: ["latin", "latin-ext"], variable: "--font-geist", display: "swap" });
+// Typography Rules (Figma NFHP26 · "Typography Rules"): one family, Inter, in 17 styles. ₹ is in latin-ext.
+const inter = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-inter", display: "swap" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap", preload: false });
-const instrument = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-instrument", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   title: { default: "Nykaa Fashion — Style Files (redesign prototype)", template: "%s · Nykaa Fashion" },
-  description: "A curation-first redesign concept for Nykaa Fashion: Hidden Gems, Luxe, the Responsible Edit and House of Nykaa — discover by taste, not discount. Prototype: checkout, payments and personalisation are simulated.",
+  description: "A fresh point of view on Nykaa Fashion: trending styles, style guides, Luxe, Hidden Gems, faster delivery with NExpress and looks worth saving. Prototype: checkout, payments and personalisation are simulated.",
   robots: { index: false, follow: false },
 };
 export const viewport: Viewport = { themeColor: "#f5f1ea", width: "device-width", initialScale: 1 };
@@ -42,7 +41,7 @@ function HeaderFallback() {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geist.variable} ${mono.variable} ${instrument.variable}`}>
+    <html lang="en" className={`${inter.variable} ${mono.variable}`}>
       <body>
         <a href="#main" className="sr-only z-[100] bg-ink px-4 py-3 text-bone focus:not-sr-only focus:fixed focus:left-3 focus:top-3">
           Skip to content

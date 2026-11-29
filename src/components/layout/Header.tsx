@@ -2,7 +2,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ChevronDown, Heart, LogOut, MapPin, Package, Search, ShoppingBag, User } from "lucide-react";
+import { ChevronDown, Heart, LogOut, MapPin, Menu, Package, Search, ShoppingBag, User } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CountBadge, IconButton } from "@/components/ui/Button";
 import { useOutsideClick } from "@/lib/a11y";
@@ -78,6 +78,10 @@ export function Header() {
     <header className={cn("sticky top-0 z-40 transition-transform duration-500 ease-editorial", hidden && !open && "-translate-y-full")} onMouseLeave={() => schedule(null, 140)}>
       <div className={cn("relative border-b bg-bone/95 backdrop-blur-md transition-[border-color,box-shadow] duration-300", scrolled || open ? "border-line" : "border-transparent")}>
         <div className="container-x flex h-[var(--header-h)] items-center gap-2 sm:gap-4 lg:gap-8">
+          {/* Phones: the category menu lives here now that the bottom nav follows the Figma four (Home · Search · Wishlist · Stores) */}
+          <IconButton label="Open menu" onClick={() => setUI({ menuOpen: true })} className="-ml-2 lg:hidden">
+            <Menu size={21} strokeWidth={1.5} />
+          </IconButton>
           <Logo className="shrink-0" />
 
           <nav aria-label="Primary" className="ml-2 hidden lg:block" onKeyDown={(e) => e.key === "Escape" && close()}>
@@ -89,7 +93,7 @@ export function Header() {
                     aria-current={isActive(n.href) ? "page" : undefined}
                     aria-expanded={n.mega ? open === n.mega : undefined}
                     aria-haspopup={n.mega ? "true" : undefined}
-                    className={cn("relative inline-flex h-11 items-center gap-1 px-3.5 text-[13.5px] font-medium tracking-[0.01em] transition-colors after:absolute after:inset-x-3.5 after:bottom-2 after:h-px after:origin-left after:scale-x-0 after:bg-ink after:transition-transform after:duration-300 hover:after:scale-x-100", isActive(n.href) ? "text-ink after:scale-x-100" : "text-ink-2 hover:text-ink", open === n.mega && "after:scale-x-100 text-ink")}
+                    className={cn("relative inline-flex h-11 items-center gap-1 px-3 text-[13.5px] font-medium tracking-[0.01em] transition-colors xl:px-3.5 after:absolute after:inset-x-3 xl:after:inset-x-3.5 after:bottom-2 after:h-px after:origin-left after:scale-x-0 after:bg-ink after:transition-transform after:duration-300 hover:after:scale-x-100", isActive(n.href) ? "text-ink after:scale-x-100" : "text-ink-2 hover:text-ink", open === n.mega && "after:scale-x-100 text-ink")}
                   >
                     {n.label}
                     {n.mega && <ChevronDown size={13} aria-hidden className={cn("transition-transform duration-300", open === n.mega && "rotate-180")} />}
@@ -109,7 +113,7 @@ export function Header() {
             <button
               type="button"
               onClick={() => setUI({ searchOpen: true })}
-              className="hidden h-11 w-[clamp(220px,22vw,340px)] items-center gap-3 border border-line-strong bg-paper px-4 text-left text-[13.5px] text-ink-3 transition-colors hover:border-ink xl:flex"
+              className="hidden h-11 w-[clamp(180px,17vw,340px)] items-center gap-3 border border-line-strong bg-paper px-4 text-left text-[13.5px] text-ink-3 transition-colors hover:border-ink xl:flex"
             >
               <Search size={17} aria-hidden className="text-ink" />
               <span className="flex-1 truncate">Search labels, edits, styles</span>
@@ -121,7 +125,8 @@ export function Header() {
             <IconButton label={`Wishlist${wishlistCount ? `, ${wishlistCount} items` : ""}`} onClick={() => router.push("/wishlist")} badge={wishlistCount}>
               <Heart size={21} strokeWidth={1.5} />
             </IconButton>
-            <AccountMenu />
+            {/* Phones: Account is in the menu sheet — keeps the bar to menu · logo · search · wishlist · bag */}
+            <div className="hidden sm:block"><AccountMenu /></div>
             <IconButton
               label={`Bag${bagCount ? `, ${bagCount} items` : ""}`}
               badge={bagCount}
