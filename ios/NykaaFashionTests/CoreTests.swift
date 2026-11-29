@@ -48,68 +48,35 @@ final class EndpointTests: XCTestCase {
     }
 }
 
-/// The top bar's numbers are ported from One Moment (`AppMetrics`); these pin
-/// them so a casual edit can't silently make the two apps diverge.
-final class TopNavTests: XCTestCase {
-    func testSpacingMatchesOneMoment() {
-        XCTAssertEqual(DSTopNav.horizontalPadding, 24) // spacingL
-        XCTAssertEqual(DSTopNav.topPadding, 8)         // spacingXS
-        XCTAssertEqual(DSTopNav.bottomPadding, 12)     // spacingS
-    }
-
-    func testLogoShrinksByEightPointsOnScroll() {
-        XCTAssertEqual(DSTopNav.logoHeight(collapsed: false), 28)
-        XCTAssertEqual(DSTopNav.logoHeight(collapsed: true), 20)
-        // The 8pt shrink is One Moment's `headingShrink`.
-        XCTAssertEqual(DSTopNav.restingLogoHeight - DSTopNav.collapsedLogoHeight, 8)
-    }
-
-    func testWordmarkStaysClearOfTheSearchButtonOnASmallPhone() {
-        // Artwork aspect ratio 107.1 : 16. On a 375pt phone the bar has
-        // 375 - 2*24 padding = 327pt; the glass button needs well under 80pt.
-        let aspect: CGFloat = 107.1 / 16
-        XCTAssertLessThan(DSTopNav.restingLogoHeight * aspect, 327 - 80)
-    }
-
-    func testEdgeBlurReach() {
-        XCTAssertEqual(DSTopNav.blurHeight, 230)
-    }
-
-    func testCollapsesOnlyStrictlyPastTheThreshold() {
-        XCTAssertFalse(DSTopNav.isCollapsed(contentOffset: 0, topInset: 0))
-        XCTAssertFalse(DSTopNav.isCollapsed(contentOffset: 12, topInset: 0))
-        XCTAssertTrue(DSTopNav.isCollapsed(contentOffset: 12.5, topInset: 0))
-    }
-
-    func testRubberBandingAtTheTopDoesNotCollapse() {
-        XCTAssertFalse(DSTopNav.isCollapsed(contentOffset: -80, topInset: 0))
-    }
-
-    func testTopInsetIsAddedBackBeforeComparing() {
-        // At rest under a 59pt inset the offset is -59: not scrolled.
-        XCTAssertFalse(DSTopNav.isCollapsed(contentOffset: -59, topInset: 59))
-        XCTAssertTrue(DSTopNav.isCollapsed(contentOffset: -40, topInset: 59))
-    }
-}
-
 final class FontFaceTests: XCTestCase {
-    func testFileNameFollowsThePostScriptName() {
-        for face in DSFontFace.allCases {
+    func testInterFileNamesFollowThePostScriptName() {
+        for face in DSFontFace.allCases where face != .playfair {
             XCTAssertEqual(face.fileName, face.postScriptName + ".ttf")
         }
     }
 
-    func testFacesAreUniqueInterDisplayFonts() {
+    func testPlayfairIsTheUnmodifiedVariableFont() {
+        // Bundled as-is (its licence reserves the name), under a bracket-free file name.
+        XCTAssertEqual(DSFontFace.playfair.postScriptName, "PlayfairDisplay-Regular")
+        XCTAssertEqual(DSFontFace.playfair.fileName, "PlayfairDisplay-Variable.ttf")
+    }
+
+    func testPostScriptNamesAreUnique() {
         let names = DSFontFace.allCases.map(\.postScriptName)
         XCTAssertEqual(Set(names).count, names.count)
-        XCTAssertTrue(names.allSatisfy { $0.hasPrefix("InterDisplay-") })
+    }
+
+    func testNaturalLineHeightIsPerFamily() {
+        XCTAssertEqual(DSFontFace.regular.naturalLineHeightRatio, 1.21, accuracy: 0.001)
+        XCTAssertEqual(DSFontFace.playfair.naturalLineHeightRatio, 1.333, accuracy: 0.001)
     }
 }
 
 /// The 17 styles are copied from the Figma "Typography" page (node 10:105): the
 /// real values of its `font-size/…`, `line-height/…` and `letter-spacing/…`
 /// variables, not the rounded numbers in its labels. Pinned so a casual edit
-/// can't silently drift from the design.
+/// can't silently drift from the design. The two 10pt styles are deliberately raised to
+/// the PRD's floor (see their comments in DSTextStyle).
 final class TextStyleTests: XCTestCase {
     private let figma: [(name: String, weight: String, size: CGFloat, lineHeight: CGFloat, tracking: CGFloat)] = [
         ("Heading H1 : 32", "SemiBold", 32, 39.68, -0.25),
@@ -126,9 +93,9 @@ final class TextStyleTests: XCTestCase {
         ("Body Large 1 : 16", "Regular", 16, 22.4, -0.25),
         ("Body Large 2 : 14", "Regular", 14, 19.6, -0.25),
         ("Body Small 1 : 12", "Regular", 12, 15.6, 0),
-        ("Body Small 2 : 10", "Regular", 10, 13, 0),
+        ("Body Small 2 : 10", "Regular", 12, 15.6, 0), // Figma 10/13; PRD floor: body is never below 12
         ("Label Large", "SemiBold", 12, 15.6, 0),
-        ("Label Small", "SemiBold", 10, 13, 0),
+        ("Label Small", "SemiBold", 11, 14.3, 0), // Figma 10/13; PRD floor: labels are 11-12, never 10
     ]
 
     func testThereAreSeventeenStylesWithUniqueNames() {
@@ -167,15 +134,138 @@ final class TextStyleTests: XCTestCase {
         XCTAssertFalse(plain.tabularFigures)
     }
 
-    func testPageTitleGoesH1ToH2LikeOneMomentsHeading() {
-        XCTAssertEqual(DSTopNav.titleStyle(collapsed: false).size, 32)
-        XCTAssertEqual(DSTopNav.titleStyle(collapsed: true).size, 24)
+    func testNoStyleIsSmallerThanTheElevenPointFloor() {
+        for style in DSTextStyle.all + [.editorialTitle, .editorialDisplay, .editorialHero] {
+            XCTAssertGreaterThanOrEqual(style.size, 11, style.name)
+        }
+    }
+
+    func testPlayfairStylesUseThe118LineHeight() {
+        XCTAssertEqual(DSTextStyle.editorialTitle.lineHeight, 26 * 1.18, accuracy: 0.001)
+        XCTAssertEqual(DSTextStyle.editorialDisplay.lineHeight, 30 * 1.18, accuracy: 0.001)
+        XCTAssertEqual(DSTextStyle.playfair(28).face, .playfair)
+        // Playfair's natural line is taller than 118%, so the adjustment is negative.
+        XCTAssertLessThan(DSTextStyle.editorialTitle.lineSpacingAdjustment, 0)
     }
 
     func testEveryStyleUsesABundledFace() {
         for style in DSTextStyle.all {
             XCTAssertTrue(DSFontFace.allCases.contains(style.face), style.name)
         }
+    }
+}
+
+final class DestinationTests: XCTestCase {
+    func testAnalyticsNamesAreStableAndReadable() {
+        XCTAssertEqual(Destination.collection("luxe").analyticsName, "collection:luxe")
+        XCTAssertEqual(Destination.season("winter-edit").analyticsName, "season:winter-edit")
+        XCTAssertEqual(Destination.nexpress.analyticsName, "nexpress")
+        XCTAssertEqual(Destination.search("").analyticsName, "search:")
+    }
+
+    func testTitlesAreReadable() {
+        XCTAssertEqual(Destination.season("party-store").title, "Party Store")
+        XCTAssertEqual(Destination.stylistsPicks.title, "Stylists' picks")
+    }
+
+    func testCodableRoundTrip() throws {
+        let all: [Destination] = [.collection("a"), .category("b"), .brand("c"), .product("d"), .look("e"),
+                                  .season("f"), .global("g"), .stylistsPicks, .nexpress, .offers, .stores, .bag, .search("q")]
+        let data = try JSONEncoder().encode(all)
+        XCTAssertEqual(try JSONDecoder().decode([Destination].self, from: data), all)
+    }
+}
+
+final class AnalyticsEventTests: XCTestCase {
+    func testEventNamesMatchTheBrief() {
+        XCTAssertEqual(AnalyticsEvent.homeModuleClick(module: "m", target: "t").name, "home_module_click")
+        XCTAssertEqual(AnalyticsEvent.sampleSave(id: "i", saved: true).name, "sample_save")
+        XCTAssertEqual(AnalyticsEvent.lookSave(id: "i", saved: false).name, "look_save")
+        XCTAssertEqual(AnalyticsEvent.lookAdd(id: "i").name, "look_add")
+        XCTAssertEqual(AnalyticsEvent.seasonSwitch(season: "s").name, "season_switch")
+        XCTAssertEqual(AnalyticsEvent.nexpressCheck(pincode: "400001", eligible: true).name, "nexpress_check")
+    }
+
+    func testParametersCarryTheDetails() {
+        XCTAssertEqual(AnalyticsEvent.nexpressCheck(pincode: "400001", eligible: false).parameters,
+                       ["pincode": "400001", "eligible": "false"])
+        XCTAssertEqual(AnalyticsEvent.homeModuleClick(module: "luxe", target: "collection:luxe").parameters,
+                       ["module": "luxe", "target": "collection:luxe"])
+    }
+}
+
+final class HomeModulesTests: XCTestCase {
+    private let repository = MockHomeRepository()
+
+    func testFirstScrollAlwaysLeads() {
+        for intent in HomeIntent.allCases {
+            XCTAssertEqual(repository.modules(for: intent, context: HomeContext()).first, .firstScroll, "\(intent)")
+        }
+    }
+
+    func testBrowseShowsTheElevenOrderedFlowWidgetsInOrder() {
+        let modules = repository.modules(for: .browse, context: HomeContext())
+        let spine = modules.filter { ModuleID.orderedFlow.contains($0) }
+        XCTAssertEqual(spine, ModuleID.orderedFlow)
+        XCTAssertEqual(ModuleID.orderedFlow.count, 11)
+        // The spine is contiguous and right after the first scroll.
+        XCTAssertEqual(Array(modules[1...11]), ModuleID.orderedFlow)
+    }
+
+    func testConditionalRailsAppearOnlyWithHistory() {
+        let none = repository.modules(for: .browse, context: HomeContext())
+        XCTAssertFalse(none.contains(.recentlyViewed))
+        XCTAssertFalse(none.contains(.yourCollections))
+
+        let some = repository.modules(for: .browse, context: HomeContext(hasHistory: true, hasSavedLooks: true))
+        XCTAssertTrue(some.contains(.recentlyViewed))
+        XCTAssertTrue(some.contains(.yourCollections))
+    }
+
+    func testEveryIntentShowsTheSameModulesJustReordered() {
+        let context = HomeContext(hasHistory: true, hasSavedLooks: true)
+        let browse = Set(repository.modules(for: .browse, context: context))
+        for intent in HomeIntent.allCases {
+            let modules = repository.modules(for: intent, context: context)
+            XCTAssertEqual(Set(modules), browse, "\(intent)")
+            XCTAssertEqual(modules.count, Set(modules).count, "\(intent) has a duplicate")
+        }
+    }
+
+    func testDealHuntPromotesDealsRightAfterTheFirstScroll() {
+        let modules = repository.modules(for: .dealHunt, context: HomeContext())
+        XCTAssertEqual(Array(modules[1...3]), [.flashFinds, .offers, .nexpress])
+    }
+
+    func testEveryModuleHasATitle() {
+        for id in ModuleID.allCases { XCTAssertFalse(id.title.isEmpty, id.rawValue) }
+    }
+}
+
+final class FavouritesStoreTests: XCTestCase {
+    private func makeDefaults() -> UserDefaults {
+        let suite = "nf.tests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defaults.removePersistentDomain(forName: suite)
+        return defaults
+    }
+
+    func testToggleSavesThenRemoves() {
+        let store = FavouritesStore(defaults: makeDefaults())
+        XCTAssertFalse(store.contains("a"))
+        XCTAssertTrue(store.toggle("a"))
+        XCTAssertTrue(store.contains("a"))
+        XCTAssertFalse(store.toggle("a"))
+        XCTAssertFalse(store.contains("a"))
+    }
+
+    func testHeartsPersistAcrossInstances() {
+        let defaults = makeDefaults()
+        let first = FavouritesStore(defaults: defaults)
+        first.toggle("sneaker-1")
+        first.toggle("bag-2")
+        let second = FavouritesStore(defaults: defaults)
+        XCTAssertEqual(second.ids, ["sneaker-1", "bag-2"])
     }
 }
 

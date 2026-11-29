@@ -8,16 +8,11 @@ import Foundation
 /// the page's own labels round them ("40px" for a real 39.68). Plain data on
 /// purpose, with no SwiftUI import, so the numbers are unit-tested.
 ///
-/// DECIDED: the typeface is Inter Display. The Figma file disagrees with itself —
-/// its labels say "Inter …" but its actual text layers are still Manrope — and
-/// the labels are the intended spec, so this table uses them:
-///   - face: Inter Display (not Manrope)
-///   - weights as labelled: H1–H5 SemiBold (layers say Bold), Label Large/Small
-///     SemiBold (layers say Medium)
-/// Sizes, line heights and tracking agree between labels and layers. If the
-/// weights should follow the layers instead, change each style's `face` here (and
-/// bundle the Bold file) — nothing else moves. The Figma text styles themselves
-/// still need switching to Inter Display so the file and the app agree.
+/// DECIDED: the UI typeface is Inter Display (the app's primary typeface, confirmed
+/// earlier). The NFHP26 Typography page says "Inter" and its layers are Inter
+/// Semi Bold, so — unlike the earlier file — labels and layers agree on family and
+/// weights. Two deliberate deviations, both from the PRD floor: Body Small 2 and
+/// Label Small are never 10pt (see their comments).
 ///
 /// Pairing guidance from the file: H1 hero · H2 section · H3 card/dashboard ·
 /// H4 widget/compact · H5 label/micro.
@@ -37,7 +32,7 @@ struct DSTextStyle: Equatable {
     /// Extra spacing between lines that turns the font's natural line height
     /// into Figma's exact one. May be slightly negative for tight styles.
     var lineSpacingAdjustment: CGFloat {
-        lineHeight - size * DSFontFace.naturalLineHeightRatio
+        lineHeight - size * face.naturalLineHeightRatio
     }
 
     /// This style with tabular figures on.
@@ -81,13 +76,34 @@ extension DSTextStyle {
     static let bodyLarge1 = DSTextStyle(name: "Body Large 1 : 16", face: .regular, size: 16, lineHeight: 22.4, tracking: -0.25)
     static let bodyLarge2 = DSTextStyle(name: "Body Large 2 : 14", face: .regular, size: 14, lineHeight: 19.6, tracking: -0.25)
     static let bodySmall1 = DSTextStyle(name: "Body Small 1 : 12", face: .regular, size: 12, lineHeight: 15.6, tracking: 0)
-    static let bodySmall2 = DSTextStyle(name: "Body Small 2 : 10", face: .regular, size: 10, lineHeight: 13, tracking: 0)
+    /// Figma defines this at 10 / 13. The PRD sets a hard floor — body 12pt, labels
+    /// 11–12pt, "never 10" — and ranks above the Typography page, so it is 12 / 15.6
+    /// here (identical to Body Small 1). Logged in docs/DECISIONS.md.
+    static let bodySmall2 = DSTextStyle(name: "Body Small 2 : 10", face: .regular, size: 12, lineHeight: 15.6, tracking: 0)
 
     // Labels
     static let labelLarge = DSTextStyle(name: "Label Large", face: .semibold, size: 12, lineHeight: 15.6, tracking: 0)
-    static let labelSmall = DSTextStyle(name: "Label Small", face: .semibold, size: 10, lineHeight: 13, tracking: 0)
+    /// Figma: 10 / 13. PRD floor for labels is 11, so 11 / 14.3 (130%).
+    static let labelSmall = DSTextStyle(name: "Label Small", face: .semibold, size: 11, lineHeight: 14.3, tracking: 0)
 
-    /// All 17, in the order of the Figma page — what the component gallery shows.
+    // MARK: Editorial — Playfair Display Regular, line height 118%
+    // The Widgets page sets widget titles in Playfair Display Regular with a line
+    // height of 1.18 (26 "In Focus", 30 "Up to 50% off", 28 brand plates). These
+    // are NOT on the Typography page: a deliberate, reversible departure — to revert,
+    // point `face` at an Inter style (one place).
+
+    /// Playfair at an arbitrary size with the Widgets page's 118% line height.
+    /// Prefer the named styles below; use this only for a one-off size the design sets.
+    static func playfair(_ size: CGFloat) -> DSTextStyle {
+        DSTextStyle(name: "Playfair : \(Int(size))", face: .playfair, size: size, lineHeight: size * 1.18, tracking: 0)
+    }
+
+    static let editorialTitle = playfair(26)
+    static let editorialDisplay = playfair(30)
+    /// Campaign hero titles ("LUXURY"). 56pt is a starting value; confirm against the hero.
+    static let editorialHero = playfair(56)
+
+    /// All 17 Typography-page styles, in the order of that page — what the component gallery shows.
     static let all: [DSTextStyle] = [
         h1, h2, h3, h4,
         subtitleMed1, bodyLarge1, subtitleSB1,

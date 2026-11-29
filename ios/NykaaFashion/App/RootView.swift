@@ -1,26 +1,12 @@
 import SwiftUI
 
-/// App shell and bottom navigation: the native `TabView`.
-///
-/// Native on purpose. The system tab bar gives us accessibility (VoiceOver,
-/// Dynamic Type, Voice Control), correct safe-area and keyboard behaviour, and
-/// the OS's current look (Liquid Glass — this app targets iOS 26.2, same as One
-/// Moment) — with no custom drawing. A hand-drawn bar loses all of that.
-///
-/// Declared with the `Tab(value:content:label:)` API, exactly as One Moment's
-/// `MainTabView`, and what we add on top uses only native hooks:
-///   - `.tabBarMinimizeBehavior(.onScrollDown)`: the bar shrinks while a page
-///     scrolls down and returns scrolling up (each page's scroll view drives it)
-///   - SF Symbols fill automatically for the selected tab (system behaviour)
-///   - a count badge on Bag (`.badge`, hidden at 0)
-///   - a selection haptic (`.sensoryFeedback`)
-///   - tapping the active tab again returns that tab to its root screen
-///   - one `NavigationStack` per tab, so each tab keeps its own history
-///
-/// Tab set, names, order and icons live in `AppTab`; the design decides them.
+/// App shell. The five tabs are kept alive side by side (each owns its
+/// `NavigationStack`, so history survives switching) and the custom square
+/// `BottomNav` sits in the bottom safe-area inset, so scroll content clears it.
+/// There is no system tab bar.
 struct RootView: View {
-    @State private var selection: AppTab = .home
     @State private var appState = AppState()
+    @State private var favourites = FavouritesStore()
 
     /// One router per tab. Built from `allCases`, so a lookup can't miss.
     @State private var routers: [AppTab: Router] = Dictionary(
@@ -28,46 +14,36 @@ struct RootView: View {
     )
 
     var body: some View {
-        TabView(selection: selectionBinding) {
-            ForEach(AppTab.allCases, id: \.self) { tab in
-                Tab(value: tab) {
-                    TabRoot(router: routers[tab]!) { screen(for: tab) } // safe: see `routers`
-                } label: {
-                    Label(tab.title, systemImage: tab.systemImage)
-                }
-                .badge(badgeCount(for: tab))
+        @Bindable var appState = appState
+        ZStack {
+            ForEach(AppTab.allCases) { tab in
+                let isSelected = appState.selectedTab == tab
+                TabRoot(router: routers[tab]!) { screen(for: tab) } // safe: see `routers`
+                    .opacity(isSelected ? 1 : 0)
+                    .allowsHitTesting(isSelected)
+                    .accessibilityHidden(!isSelected)
             }
         }
-        .tabBarMinimizeBehavior(.onScrollDown)
-        .sensoryFeedback(.selection, trigger: selection)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            BottomNav(selection: $appState.selectedTab) { routers[$0]?.popToRoot() }
+        }
+        .sheet(isPresented: $appState.showMenu) {
+            MenuSheet()
+                .presentationCornerRadius(0)
+        }
         .environment(appState)
+        .environment(\.favourites, favourites)
     }
 
     @ViewBuilder
     private func screen(for tab: AppTab) -> some View {
         switch tab {
         case .home: HomeView()
-        case .categories: CategoriesView()
-        case .wishlist: WishlistView()
-        case .bag: BagView()
-        case .profile: ProfileView()
+        case .search: PlaceholderTab(title: "Search", detail: "Search is built in milestone 3.")
+        case .edits: PlaceholderTab(title: "NF Edits", detail: "The Stylists' picks feed is built in milestone 3.")
+        case .wishlist: PlaceholderTab(title: "Wishlist", detail: "Saved items are built in milestone 3. Hearts already persist.")
+        case .stores: PlaceholderTab(title: "Stores", detail: "Stores are built in milestone 3.")
         }
-    }
-
-    private func badgeCount(for tab: AppTab) -> Int {
-        tab == .bag ? appState.bagCount : 0
-    }
-
-    /// Re-selecting the current tab pops it to its root, as iOS users expect.
-    /// (Scroll-to-top on re-tap is a later step: each root screen has to opt in.)
-    private var selectionBinding: Binding<AppTab> {
-        Binding(
-            get: { selection },
-            set: { newTab in
-                if newTab == selection { routers[newTab]?.popToRoot() }
-                selection = newTab
-            }
-        )
     }
 }
 

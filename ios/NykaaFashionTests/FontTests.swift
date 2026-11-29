@@ -39,7 +39,7 @@ final class FontTests: XCTestCase {
         let appBundle = Bundle(for: AppState.self)
         for face in DSFontFace.allCases {
             XCTAssertNotNil(
-                appBundle.url(forResource: face.rawValue, withExtension: "ttf"),
+                appBundle.url(forResource: (face.fileName as NSString).deletingPathExtension, withExtension: "ttf"),
                 "\(face.fileName) is not in the app bundle"
             )
         }
@@ -50,7 +50,7 @@ final class FontTests: XCTestCase {
         // wrong every multi-line style would drift from Figma's line height.
         for face in DSFontFace.allCases {
             let font = try XCTUnwrap(UIFont(name: face.postScriptName, size: 100))
-            XCTAssertEqual(font.lineHeight, 100 * DSFontFace.naturalLineHeightRatio, accuracy: 1.0, face.postScriptName)
+            XCTAssertEqual(font.lineHeight, 100 * face.naturalLineHeightRatio, accuracy: 1.0, face.postScriptName)
         }
     }
 

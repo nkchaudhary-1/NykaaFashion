@@ -1,14 +1,14 @@
 import SwiftUI
 
-/// Motion. One spring for state changes, one quick ease for feedback.
-/// Components that loop or travel must also respect
-/// `@Environment(\.accessibilityReduceMotion)`. PLACEHOLDER VALUES.
+/// Motion. Interaction must mean something (brief §7): no bounce springs, no
+/// parallax, no per-module fade-ups. Everything honours Reduce Motion — where it
+/// is on, slides become crossfades and auto-advance stops.
 enum DSMotion {
-    static let standard = Animation.spring(duration: 0.35, bounce: 0.12)
+    /// The bottom nav's active block sliding to the tapped item, and the top nav
+    /// hiding / returning: 0.25s ease-in-out, no spring.
+    static let navSlide = Animation.easeInOut(duration: 0.25)
+    /// Small state changes (a heart filling, a chapter opening).
     static let quick = Animation.easeOut(duration: 0.18)
-    /// The top bar collapsing on scroll. Same curve and duration as One Moment's
-    /// tab heading.
-    static let collapse = Animation.easeInOut(duration: 0.2)
-    /// The soft edge blur fading in once the screen has scrolled.
-    static let edgeBlur = Animation.easeInOut(duration: 0.25)
+    /// Seconds each hero slide holds before it advances.
+    static let heroInterval: TimeInterval = 5
 }

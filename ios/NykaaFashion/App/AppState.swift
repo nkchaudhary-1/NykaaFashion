@@ -1,14 +1,15 @@
 import Foundation
 import Observation
 
-/// App-wide state that more than one tab needs to read.
-///
-/// PLACEHOLDER shape — `bagCount` becomes a value derived from the real bag
-/// model once that exists. Injected once at the root:
-///
-///     @Environment(AppState.self) private var appState
+/// App-wide state more than one screen needs.
 @Observable
 final class AppState {
-    /// Number of items in the bag. Drives the Bag tab badge (hidden at 0).
+    var selectedTab: AppTab = .home
+    var audience: Audience = .womens
+    /// Items in the bag; drives the count on the top nav's bag icon.
     var bagCount = 0
+    /// SIMULATED shopping intent that orders the home (brief §5). There is no
+    /// recommender; this is labelled as such wherever it is shown.
+    var intent: HomeIntent = .browse
+    var showMenu = false
 }

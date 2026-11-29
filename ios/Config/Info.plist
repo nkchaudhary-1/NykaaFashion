@@ -5,12 +5,17 @@
 	<!-- PARTIAL Info.plist: only keys Xcode cannot generate from build settings.
 	     Everything else (display name, launch screen, scene manifest, orientations)
 	     still comes from INFOPLIST_KEY_* in project.yml and is merged in
-	     (GENERATE_INFOPLIST_FILE = YES). Keep this list in step with DSFontFace. -->
+	     (GENERATE_INFOPLIST_FILE = YES). Keep UIAppFonts in step with DSFontFace. -->
 	<key>UIAppFonts</key>
 	<array>
 		<string>InterDisplay-Regular.ttf</string>
 		<string>InterDisplay-Medium.ttf</string>
 		<string>InterDisplay-SemiBold.ttf</string>
+		<string>PlayfairDisplay-Variable.ttf</string>
 	</array>
+	<!-- Light mode only for the MVP (dark mode is a later phase). Set at app level so it
+	     also covers keyboards, alerts, sheets and share panels. -->
+	<key>UIUserInterfaceStyle</key>
+	<string>Light</string>
 </dict>
 </plist>

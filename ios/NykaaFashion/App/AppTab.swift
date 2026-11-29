@@ -1,32 +1,50 @@
-import SwiftUI
+import Foundation
 
-/// Top-level tabs.
-///
-/// PLACEHOLDER — generic e-commerce structure. The design decides the real tab
-/// set, names, order and icons; change this enum and `RootView` and nothing else.
-/// (A native tab bar holds at most 5 before iOS collapses the rest into "More".)
+/// The bottom navigation (Figma "Navigation" › Bottom Nav): four items in one
+/// bar plus a separate Stores block. There is no Bag or Profile tab — the bag
+/// lives in the top nav.
 enum AppTab: String, CaseIterable, Identifiable, Hashable {
-    case home, categories, wishlist, bag, profile
+    case home, search, edits, wishlist, stores
 
     var id: String { rawValue }
 
-    var title: LocalizedStringKey {
+    var title: String {
         switch self {
         case .home: "Home"
-        case .categories: "Categories"
+        case .search: "Search"
+        case .edits: "NF Edits"
         case .wishlist: "Wishlist"
-        case .bag: "Bag"
-        case .profile: "Profile"
+        case .stores: "Stores"
         }
     }
 
+    /// SF Symbol; the selected item uses the `.fill` variant.
     var systemImage: String {
         switch self {
         case .home: "house"
-        case .categories: "square.grid.2x2"
+        case .search: "magnifyingglass"
+        case .edits: "tag"
         case .wishlist: "heart"
-        case .bag: "bag"
-        case .profile: "person"
+        case .stores: "storefront"
+        }
+    }
+
+    /// Stores is its own block, apart from the main bar.
+    static let mainBar: [AppTab] = [.home, .search, .edits, .wishlist]
+}
+
+/// The audience tabs in the top nav: WOMENS · MENS · FOR YOU · KIDS.
+enum Audience: String, CaseIterable, Identifiable, Hashable {
+    case womens, mens, forYou, kids
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .womens: "WOMENS"
+        case .mens: "MENS"
+        case .forYou: "FOR YOU"
+        case .kids: "KIDS"
         }
     }
 }
