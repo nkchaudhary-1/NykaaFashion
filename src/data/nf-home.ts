@@ -154,3 +154,15 @@ export const PHOTOGRAPHED_IDS: string[] = [
   "ves-01", "ves-03", "rsv-05", "pip-03", "gaj-04", "til-03", "rsv-02", "jun-02", "jun-04", "nyk-01", "nyk-04", "kor-02",
   "hav-01", "hav-02", "jun-01", "jun-03", "jun-05", "nyk-02", "mau-03", "mir-01", "mir-02", "mir-03", "nyk-03", "loo-04", "mau-02", "noo-03", "hav-03",
 ];
+
+/** "What's the plan?" — occasion switchboard (Figma Widgets · "Personalisation / Tabbed rail"). Photographed, in-stock catalogue pieces only. */
+export interface PlanTab { id: string; label: string; blurb: string; shop: { label: string; href: string }; productIds: string[] }
+export const PLAN = {
+  title: "What’s the plan?",
+  subtitle: "A good outfit starts with a little inspiration",
+  tabs: [
+    { id: "desk", label: "Desk to dinner", blurb: "Sharp shirts. Softer plans.", shop: { label: "Shop the work edit", href: "/c/women/jackets" }, productIds: ["jun-02", "jun-05", "mau-02", "twd-02", "pip-03", "mir-03"] },
+    { id: "night", label: "Out after hours", blurb: "A little shimmer goes a long way.", shop: { label: "Shop party looks", href: "/seasonal/party-store" }, productIds: ["rsv-01", "twd-04", "rsv-03", "mau-01", "rsv-05", "til-03"] },
+    { id: "weekend", label: "Weekend your way", blurb: "Easy denim. Zero dress codes.", shop: { label: "Shop weekend ease", href: "/c/women/tops" }, productIds: ["hav-02", "jun-04", "hav-03", "nyk-01", "hav-01", "nyk-02"] },
+  ] satisfies PlanTab[],
+};

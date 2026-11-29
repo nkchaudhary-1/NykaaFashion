@@ -58,7 +58,7 @@ export function SeasonalDestination({ initial = "winter" }: { initial?: SeasonId
         <motion.div key={id} id={`${base}-panel`} role="tabpanel" aria-labelledby={`${base}-tab-${id}`} initial={reduce ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }} className="lg:grid lg:grid-cols-12 lg:items-center lg:gap-12">
           <div className="lg:col-span-7">
             <Link href={s.entries[0].href} className="group block" aria-label={`${s.eyebrow}: ${s.title}`}>
-              <div className="relative aspect-[4/3] overflow-hidden md:aspect-[16/9]">
+              <div className="nf-reveal relative aspect-[4/3] overflow-hidden md:aspect-[16/9]">
                 <Img imgKey={s.img} alt={s.alt} sizes={SIZES.half} position={s.position} fillParent imgClassName="transition-transform duration-[1400ms] ease-editorial group-hover:scale-[1.03]" />
               </div>
               <div className="bg-nf-dark px-4 py-4 text-white md:px-6">
@@ -94,7 +94,7 @@ export function GlobalDiscovery() {
     <ModuleSection id="global" tone="warm" title={GLOBAL.title} subtitle={GLOBAL.subtitle}>
       <div className="lg:grid lg:grid-cols-12 lg:items-center lg:gap-12">
         <Link href={GLOBAL.links[0].href} className="group relative block overflow-hidden lg:col-span-7" aria-label={`${GLOBAL.eyebrow}: ${GLOBAL.headline}`}>
-          <div className="relative aspect-[360/195] md:aspect-[16/9]">
+          <div className="nf-reveal relative aspect-[360/195] md:aspect-[16/9]">
             <Img imgKey={GLOBAL.img} alt={GLOBAL.alt} sizes={SIZES.half} position={GLOBAL.position} fillParent imgClassName="transition-transform duration-[1400ms] ease-editorial group-hover:scale-[1.04]" />
             <Scrim>
               <p className="type-label-sm text-white/80">{GLOBAL.eyebrow}</p>

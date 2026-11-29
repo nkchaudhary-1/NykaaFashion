@@ -3,10 +3,11 @@ import type { IntentMode } from "@/stores/intent";
 // Home 2027 composition. After the first scroll every module is self-contained (same padding, light surface), so the order
 // can change per user without breaking rhythm — PRD "dynamic widget ordering". The intent engine picks a base order and the
 // Prototype panel's "Shuffle" proves any permutation holds together.
-export type NfModuleId = "trending" | "splurge" | "nexpress" | "guides" | "spotlight" | "luxe" | "notebook" | "seasonal" | "global" | "brands" | "recent" | "collections";
+export type NfModuleId = "trending" | "plan" | "splurge" | "nexpress" | "guides" | "spotlight" | "luxe" | "notebook" | "seasonal" | "global" | "brands" | "recent" | "collections";
 
 export const NF_MODULES: Array<{ id: NfModuleId; name: string }> = [
   { id: "trending", name: "Styles hot right now" },
+  { id: "plan", name: "What’s the plan? (occasion switchboard)" },
   { id: "splurge", name: "Splurge this season (price difference)" },
   { id: "nexpress", name: "NExpress" },
   { id: "guides", name: "Style guides" },
@@ -21,9 +22,9 @@ export const NF_MODULES: Array<{ id: NfModuleId; name: string }> = [
 ];
 
 const BASE: Record<IntentMode, NfModuleId[]> = {
-  cold: ["trending", "splurge", "nexpress", "guides", "spotlight", "luxe", "notebook", "seasonal", "global", "brands", "recent", "collections"],
-  returning: ["recent", "collections", "trending", "notebook", "guides", "splurge", "luxe", "spotlight", "nexpress", "seasonal", "global", "brands"],
-  deal: ["splurge", "nexpress", "trending", "guides", "spotlight", "luxe", "notebook", "seasonal", "global", "brands", "recent", "collections"],
+  cold: ["trending", "plan", "splurge", "nexpress", "guides", "spotlight", "luxe", "notebook", "seasonal", "global", "brands", "recent", "collections"],
+  returning: ["recent", "collections", "plan", "trending", "notebook", "guides", "splurge", "luxe", "spotlight", "nexpress", "seasonal", "global", "brands"],
+  deal: ["splurge", "nexpress", "plan", "trending", "guides", "spotlight", "luxe", "notebook", "seasonal", "global", "brands", "recent", "collections"],
 };
 
 function mulberry32(a: number) {

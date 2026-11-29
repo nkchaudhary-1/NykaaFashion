@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
-import { useEffect, useState } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 import { Img, SIZES } from "@/components/ui/Img";
 import { Reveal } from "@/components/ui/Reveal";
 import { HERO_SLIDES, LEAD_INS, OFFER_STRIP } from "@/data/nf-home";
@@ -33,6 +34,13 @@ function Hero() {
   const [paused, setPaused] = useState(false);
   const [hover, setHover] = useState(false);
   const playing = !paused && !hover && !reduce;
+  // Parallax: the photograph drifts ~12% slower than the page while the hero scrolls away. Transform only; flat under reduced motion.
+  const secRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: secRef, offset: ["start start", "end start"] });
+  const y = useTransform(scrollYProgress, [0, 1], ["0%", reduce ? "0%" : "12%"]);
+  // Headline reveal: the active slide's copy rises in, staggered; resting state is fully visible.
+  const rise = (on: boolean) => cn("transition-[opacity,translate] duration-700 ease-editorial motion-reduce:transition-none", on ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0");
+  const delay = (on: boolean, ms: number) => ({ transitionDelay: on ? `${ms}ms` : "0ms" });
 
   useEffect(() => {
     if (!playing || count < 2) return;
@@ -41,18 +49,22 @@ function Hero() {
   }, [playing, count, next, index]);
 
   return (
-    <section aria-roledescription="carousel" aria-label="Featured edits" className="relative bg-nf-dark" onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} onFocus={() => setHover(true)} onBlur={() => setHover(false)}>
-      <div ref={ref} {...handlers} onScroll={onScroll} aria-live={playing ? "off" : "polite"} className={cn("relative scrollbar-none flex overflow-x-auto select-none", dragging ? "cursor-grabbing" : "snap-x snap-mandatory lg:cursor-grab")}>
+    <section ref={secRef} aria-roledescription="carousel" aria-label="Featured edits" className="relative bg-nf-dark" onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} onFocus={() => setHover(true)} onBlur={() => setHover(false)}>
+      <div ref={ref} {...handlers} onScroll={onScroll} data-drag aria-live={playing ? "off" : "polite"} className={cn("relative scrollbar-none flex overflow-x-auto select-none", dragging ? "cursor-grabbing" : "snap-x snap-mandatory lg:cursor-grab")}>
         {HERO_SLIDES.map((s, i) => (
           <article key={s.id} aria-roledescription="slide" aria-label={`${i + 1} of ${HERO_SLIDES.length}: ${s.title}`} className="w-full shrink-0 snap-start lg:grid lg:grid-cols-12">
             <Link href={s.href} tabIndex={-1} aria-hidden draggable={false} className="nf-s-hero-img relative block h-[clamp(152px,25svh,248px)] overflow-hidden md:h-[clamp(240px,34vw,360px)] lg:order-2 lg:col-span-8 lg:h-auto lg:min-h-[440px]">
-              <Img imgKey={s.img} alt="" sizes={SIZES.full} load={i === 0 ? "preload" : undefined} position={s.position} fillParent imgClassName={cn("transition-transform duration-[1600ms] ease-editorial motion-reduce:transition-none", index === i ? "scale-100" : "scale-[1.05]")} />
+              <motion.div style={{ y }} className="absolute inset-0 scale-[1.12]">
+                <Img imgKey={s.img} alt="" sizes={SIZES.full} load={i === 0 ? "preload" : undefined} position={s.position} fillParent imgClassName={cn("transition-transform duration-[1600ms] ease-editorial motion-reduce:transition-none", index === i ? "scale-100" : "scale-[1.05]")} />
+              </motion.div>
             </Link>
             <div className="nf-s-cap px-4 pb-6 pt-5 text-white md:px-6 lg:order-1 lg:col-span-4 lg:flex lg:flex-col lg:justify-end lg:px-8 lg:pb-12">
-              <p className="type-label-sm text-white/75">{s.eyebrow}</p>
-              <h2 className="mt-2 type-h2 md:type-h1 lg:type-display">{s.title}</h2>
-              <p className="nf-s-hide type-bs1 mt-1 text-white/80 md:type-bl2 lg:type-bl1 lg:mt-3">{s.body}</p>
-              <EditorialLink href={s.href} onDark className="mt-4 lg:mt-6" ariaLabel={`${s.cta}: ${s.title}`}>{s.cta}</EditorialLink>
+              <p className={cn("type-label-sm text-white/75", rise(index === i))} style={delay(index === i, 60)}>{s.eyebrow}</p>
+              <h2 className={cn("mt-2 type-h2 md:type-h1 lg:type-display", rise(index === i))} style={delay(index === i, 140)}>{s.title}</h2>
+              <p className={cn("nf-s-hide type-bs1 mt-1 text-white/80 md:type-bl2 lg:type-bl1 lg:mt-3", rise(index === i))} style={delay(index === i, 220)}>{s.body}</p>
+              <div className={cn("mt-4 lg:mt-6", rise(index === i))} style={delay(index === i, 300)}>
+                <EditorialLink href={s.href} onDark ariaLabel={`${s.cta}: ${s.title}`}>{s.cta}</EditorialLink>
+              </div>
             </div>
           </article>
         ))}

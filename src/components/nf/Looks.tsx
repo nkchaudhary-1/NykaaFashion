@@ -139,7 +139,7 @@ export function StylistsNotebook() {
   const [open, setOpen] = useState<Look | null>(null);
   return (
     <ModuleSection id="notebook" title="The stylist’s notebook" subtitle="Ideas to save, wear and make your own" action={<EditorialLink href="/stylists-picks">All looks</EditorialLink>}>
-      <ul ref={ref} {...handlers} onScroll={onScroll} aria-label="Stylist’s picks" tabIndex={0} className={cn("relative scrollbar-none -mx-4 flex gap-3 overflow-x-auto px-4 pb-1 outline-offset-[-2px] select-none md:-mx-6 md:gap-4 md:px-6 lg:-mx-8 lg:gap-6 lg:px-8", dragging ? "cursor-grabbing" : "snap-x snap-mandatory lg:cursor-grab")}>
+      <ul ref={ref} {...handlers} onScroll={onScroll} data-drag aria-label="Stylist’s picks" tabIndex={0} className={cn("relative scrollbar-none -mx-4 flex gap-3 overflow-x-auto px-4 scroll-px-4 md:scroll-px-6 lg:scroll-px-8 pb-1 outline-offset-[-2px] select-none md:-mx-6 md:gap-4 md:px-6 lg:-mx-8 lg:gap-6 lg:px-8", dragging ? "cursor-grabbing" : "snap-x snap-mandatory lg:cursor-grab")}>
         {looks.map((l, i) => (
           <li key={l.id} className="w-[76%] shrink-0 snap-start sm:w-[44%] md:w-[38%] lg:w-[calc((100%-3rem)/3)] xl:w-[calc((100%-4.5rem)/4)]">
             <LookCard look={l} index={i} onShop={setOpen} load={i === 0 ? "eager" : undefined} />

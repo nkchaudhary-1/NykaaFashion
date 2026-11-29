@@ -335,6 +335,15 @@ html[data-scroll-lock="true"] body { padding-right: var(--sbw, 0px); }
   .skeleton { animation: none; }
 }
 
+/* Layered image reveal: an editorial image opens from a slight inset as it scrolls into view — native scroll-driven animation
+   (compositor-only, no JS). Browsers without `animation-timeline` simply show the image; reduced motion never opts in. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .nf-reveal { animation: nf-reveal linear both; animation-timeline: view(); animation-range: entry 0% cover 30%; }
+    @keyframes nf-reveal { from { clip-path: inset(6% 6% 6% 6%); } to { clip-path: inset(0 0 0 0); } }
+  }
+}
+
 /* First scroll on short phones (≤700px tall, e.g. 360×640): hero + L2 lead-ins + a peek of the coupon strip must still fit. */
 @media (max-width: 47.99rem) and (max-height: 700px) {
   .nf-s-hero-img { height: clamp(104px, 21svh, 160px); }

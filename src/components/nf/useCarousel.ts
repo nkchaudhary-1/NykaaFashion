@@ -26,9 +26,10 @@ export function useCarousel<T extends HTMLElement = HTMLUListElement>() {
     const end = el.scrollLeft + el.clientWidth >= el.scrollWidth - 2;
     setAtEnd(end);
     if (end && el.scrollLeft > 0) return setIndex(kids.length - 1);
+    const sp = parseFloat(getComputedStyle(el).scrollPaddingLeft) || 0; // snap edge = scroll-padding, not the raw scrollport edge
     let best = 0, bestD = Infinity;
     kids.forEach((k, i) => {
-      const d = Math.abs(k.offsetLeft - el.scrollLeft);
+      const d = Math.abs(k.offsetLeft - sp - el.scrollLeft);
       if (d < bestD) { bestD = d; best = i; }
     });
     setIndex(best);
@@ -53,7 +54,7 @@ export function useCarousel<T extends HTMLElement = HTMLUListElement>() {
     if (!el) return;
     const kids = Array.from(el.children) as HTMLElement[];
     const k = kids[Math.max(0, Math.min(kids.length - 1, i))];
-    if (k) el.scrollTo({ left: k.offsetLeft, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    if (k) el.scrollTo({ left: k.offsetLeft - (parseFloat(getComputedStyle(el).scrollPaddingLeft) || 0), behavior: prefersReducedMotion() ? "auto" : "smooth" });
   }, []);
   const next = useCallback(() => goTo(index + 1 >= count ? 0 : index + 1), [goTo, index, count]);
   const prev = useCallback(() => goTo(index - 1 < 0 ? count - 1 : index - 1), [goTo, index, count]);

@@ -4,13 +4,16 @@ import { useMemo, type ComponentType } from "react";
 import { composeNfHome, type NfModuleId } from "@/lib/home2027";
 import { useIntent } from "@/stores/intent";
 import { usePrefs } from "@/stores/ui";
+import { DragCursor } from "./DragCursor";
 import { FirstScroll } from "./FirstScroll";
 import { StylistsNotebook } from "./Looks";
+import { PlanSwitchboard } from "./Plan";
 import { BrandSpotlight, LuxeDarveys, NExpress, PriceDifference, StyleGuides, TrendingStyles } from "./Modules";
 import { GlobalDiscovery, NewBuyerBrands, RecentlyViewedModule, SeasonalDestination, YourCollections } from "./Modules2";
 
 const REGISTRY: Record<NfModuleId, ComponentType> = {
   trending: TrendingStyles,
+  plan: PlanSwitchboard,
   splurge: PriceDifference,
   nexpress: NExpress,
   guides: StyleGuides,
@@ -37,6 +40,7 @@ export function Home2027() {
     <MotionConfig reducedMotion="user">
       <span data-nf-home hidden />
       <h1 className="sr-only">Nykaa Fashion — discover what to wear now</h1>
+      <DragCursor />
       <FirstScroll />
       <LayoutGroup>
         {order.map((id) => {

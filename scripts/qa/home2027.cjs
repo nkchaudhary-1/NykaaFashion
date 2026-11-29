@@ -37,7 +37,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
   // modules are in DOM, in order, each a labelled section
   const mods = await p.$$eval("[data-module]", (els) => els.map((e) => e.getAttribute("data-module")));
-  ok(["lead-ins", "trending", "splurge", "nexpress", "guides", "spotlight", "luxe", "notebook", "seasonal", "global", "brands"].every((m) => mods.includes(m)), `all 11 modules render (${mods.length} sections)`);
+  ok(["lead-ins", "trending", "plan", "splurge", "nexpress", "guides", "spotlight", "luxe", "notebook", "seasonal", "global", "brands"].every((m) => mods.includes(m)), `all 12 modules render (${mods.length} sections)`);
   const unlabeled = await p.$$eval("section[data-module]", (els) => els.filter((e) => !e.getAttribute("aria-labelledby") || !document.getElementById(e.getAttribute("aria-labelledby"))).length);
   ok(unlabeled === 0, "every module section is labelled by a heading");
 
@@ -52,10 +52,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   ok(/^\/p\//.test(href), `price difference: card links to a PDP (${href})`);
 
   // seasonal tabs
-  await p.click('button[role="tab"]:has-text("Party Store")'); await p.waitForTimeout(500);
-  ok((await p.textContent('[role="tabpanel"]')).includes("After dark"), "seasonal: Party Store tab swaps the creative");
+  await p.click('[data-module="seasonal"] button[role="tab"]:has-text("Party Store")'); await p.waitForTimeout(500);
+  ok((await p.textContent('[data-module="seasonal"] [role="tabpanel"]')).includes("After dark"), "seasonal: Party Store tab swaps the creative");
   await p.keyboard.press("ArrowRight"); await p.waitForTimeout(500);
-  ok((await p.textContent('[role="tabpanel"]')).includes("For every celebration"), "seasonal: ArrowRight moves to the next tab (keyboard)");
+  ok((await p.textContent('[data-module="seasonal"] [role="tabpanel"]')).includes("For every celebration"), "seasonal: ArrowRight moves to the next tab (keyboard)");
 
   // notebook: save + shop the look
   const saveBtn = p.locator('[data-module="notebook"] button[aria-pressed]').first();
@@ -135,6 +135,92 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   ok(sb === 3, "desktop: brand spotlight has 3 placements");
   ok(d.errs.length === 0, `desktop: no console errors ${d.errs[0] ?? ""}`);
   await d.context().close();
+
+
+  console.log("\nElevated interactions — plan switchboard, hero motion, price cards, drag cursor, links");
+  {
+    const p = await mk(390, 844, true);
+    await p.goto(BASE + "/", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
+    // hero copy reveals on the active slide
+    await p.click('button[aria-label^="Go to slide 2"]'); await p.waitForTimeout(1300);
+    const op = await p.evaluate(() => [...document.querySelectorAll("h2")].find((h) => h.textContent.includes("Colour, worn lightly")) && getComputedStyle([...document.querySelectorAll("h2")].find((h) => h.textContent.includes("Colour, worn lightly"))).opacity);
+    ok(op === "1", `hero: active slide's headline is revealed (opacity ${op})`);
+
+    // plan switchboard
+    const plan = p.locator('[data-module="plan"]');
+    await plan.scrollIntoViewIfNeeded();
+    ok(await plan.locator('[role="tab"]').count() === 3, "plan: three occasion tabs");
+    ok((await plan.locator('[role="tab"][aria-selected="true"]').textContent()).includes("Desk to dinner"), "plan: first tab selected by default");
+    ok(await plan.locator('[role="tabpanel"] article').count() === 6, "plan: 6 pieces for Desk to dinner");
+    await plan.locator('[role="tab"]:has-text("Out after hours")').click(); await p.waitForTimeout(700);
+    ok((await plan.locator('[role="tabpanel"]').textContent()).includes("Sequin Slip Mini"), "plan: Out after hours shows its own pieces (Sequin Slip Mini)");
+    ok(await plan.locator('a:has-text("Shop party looks")').getAttribute("href") === "/seasonal/party-store", "plan: 'Shop' link follows the selected plan");
+    await plan.locator('[role="tab"][aria-selected="true"]').focus(); await p.keyboard.press("ArrowRight"); await p.waitForTimeout(700);
+    ok((await plan.locator('[role="tab"][aria-selected="true"]').textContent()).includes("Weekend your way"), "plan: ArrowRight moves to the next tab (keyboard)");
+    await p.keyboard.press("Home"); await p.waitForTimeout(500);
+    ok((await plan.locator('[role="tab"][aria-selected="true"]').textContent()).includes("Desk to dinner"), "plan: Home key returns to the first tab");
+    const align = async (page, label) => {
+      for (const mod of ["plan", "notebook"]) {
+        const m = page.locator(`[data-module="${mod}"]`); await m.scrollIntoViewIfNeeded(); await page.waitForTimeout(500);
+        const r = await m.evaluate((e) => ({ h: e.querySelector("h2").getBoundingClientRect().left, c: e.querySelector("ul[data-drag] li").getBoundingClientRect().left }));
+        ok(Math.abs(r.h - r.c) <= 2, `${label}: first ${mod} card aligns with the heading (heading ${Math.round(r.h)}px, card ${Math.round(r.c)}px)`);
+      }
+    };
+    await align(p, "390");
+    await p.context().close();
+
+    // failure + slow-network states, switched on through the real Prototype panel
+    const toggle = async (page, name) => { await page.goto(BASE + "/prototype", { waitUntil: "networkidle" }); await page.click('button:has-text("Open prototype controls")'); await page.waitForTimeout(500); await page.getByRole("switch", { name }).click(); await page.keyboard.press("Escape"); await page.waitForTimeout(300); };
+    const f = await mk(390, 844, true);
+    await toggle(f, /Fail the next request/);
+    await f.goto(BASE + "/", { waitUntil: "networkidle" }); await f.waitForTimeout(900);
+    const alert = f.locator('[data-module="plan"] [role="alert"]');
+    ok(await alert.count() === 1 && (await alert.textContent()).includes("couldn’t load these pieces"), "plan: forced failure → inline error (left-aligned, with message)");
+    const al = await alert.evaluate((e) => getComputedStyle(e).textAlign);
+    ok(al !== "center", `plan: error state respects the left-alignment guardrail (text-align ${al})`);
+    await alert.locator('button:has-text("Try again")').click(); await f.waitForTimeout(900);
+    ok(await f.locator('[data-module="plan"] [role="alert"]').count() === 0 && await f.locator('[data-module="plan"] [role="tabpanel"] article').count() === 6, "plan: Try again recovers and shows the rail");
+    await f.context().close();
+
+    const s = await mk(390, 844, true);
+    await toggle(s, /Slow network/);
+    await s.goto(BASE + "/", { waitUntil: "domcontentloaded" }); await s.waitForTimeout(700);
+    ok(await s.locator('[data-module="plan"] [role="tabpanel"][aria-busy="true"] .skeleton').count() >= 1, "plan: slow network → skeleton cards with aria-busy");
+    await s.waitForSelector('[data-module="plan"] [role="tabpanel"][aria-busy="false"] article', { timeout: 8000 });
+    ok(true, "plan: skeleton resolves to the rail");
+    await s.context().close();
+  }
+
+  {
+    const d = await mk(1440, 900, false);
+    await d.goto(BASE + "/", { waitUntil: "networkidle" }); await d.waitForTimeout(600);
+    // drag cursor
+    await d.mouse.move(900, 300); await d.waitForTimeout(250);
+    ok(await d.evaluate(() => getComputedStyle(document.querySelector("[data-drag-cursor]")).opacity) === "1", "desktop: 'Drag' cursor appears over the hero carousel");
+    await d.mouse.move(700, 25); await d.waitForTimeout(250);
+    ok(await d.evaluate(() => getComputedStyle(document.querySelector("[data-drag-cursor]")).opacity) === "0", "desktop: 'Drag' cursor hides over the header");
+    for (const mod of ["plan", "notebook"]) { const m = d.locator(`[data-module="${mod}"]`); await m.scrollIntoViewIfNeeded(); await d.waitForTimeout(500); const r = await m.evaluate((e) => ({ h: e.querySelector("h2").getBoundingClientRect().left, c: e.querySelector("ul[data-drag] li").getBoundingClientRect().left })); ok(Math.abs(r.h - r.c) <= 2, `1440: first ${mod} card aligns with the heading (heading ${Math.round(r.h)}px, card ${Math.round(r.c)}px)`); }
+    // price card
+    const card = d.locator('[data-module="splurge"] li').first();
+    await card.scrollIntoViewIfNeeded(); await card.hover(); await d.waitForTimeout(700);
+    const altOpacity = await card.evaluate((li) => getComputedStyle(li.querySelector("a span")).opacity);
+    ok(altOpacity === "1", `price card: hover swaps to the second photograph (opacity ${altOpacity})`);
+    const heart = card.locator('button[aria-pressed]');
+    await heart.click(); await d.waitForTimeout(250);
+    ok(await heart.getAttribute("aria-pressed") === "true", "price card: save heart toggles");
+    await card.hover(); await card.locator('button:has-text("Quick view")').click(); await d.waitForTimeout(700);
+    ok(await d.locator('[role="dialog"]').count() >= 1, "price card: Quick view opens");
+    await d.keyboard.press("Escape"); await d.waitForTimeout(400);
+    ok(await d.locator('[role="dialog"]').count() === 0, "price card: Escape closes Quick view");
+
+    // every internal link on the home page resolves
+    const hrefs = await d.$$eval("a[href]", (as) => [...new Set(as.map((a) => a.getAttribute("href")).filter((h) => h && h.startsWith("/") && !h.startsWith("//")).map((h) => h.split("#")[0]))].filter(Boolean));
+    const bad = [];
+    for (const h of hrefs) { const r = await d.request.get(BASE + h); if (r.status() !== 200) bad.push(`${h} → ${r.status()}`); }
+    ok(bad.length === 0, `link crawl: ${hrefs.length} unique internal links on Home all return 200${bad.length ? " — BROKEN: " + bad.join(", ") : ""}`);
+    ok(d.errs.length === 0, `desktop: no console errors during interactions ${d.errs[0] ?? ""}`);
+    await d.context().close();
+  }
 
   console.log(`\n${pass} passed, ${fail} failed`);
   await browser.close();

@@ -1,11 +1,13 @@
 "use client";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Eye } from "lucide-react";
+import { SaveButton } from "@/components/product/SaveButton";
 import { Img, SIZES } from "@/components/ui/Img";
 import { products } from "@/data/catalog";
 import { GUIDES, LUXE, NEXPRESS, PHOTOGRAPHED_IDS, SPOTLIGHTS, TRENDING } from "@/data/nf-home";
 import type { Product } from "@/data/types";
 import { cn } from "@/lib/cn";
+import { setUI } from "@/stores/ui";
 import { inr } from "@/lib/format";
 import { heroImage } from "@/data/catalog";
 import { EditorialLink, ModuleSection, Scrim } from "./primitives";
@@ -91,11 +93,23 @@ export function PriceDifference() {
         {SPLURGE.map((p, i) => {
           const save = p.mrp - p.price;
           return (
-            <li key={p.id}>
-              <Link href={`/p/${p.slug}`} className="group block outline-offset-4" aria-label={`${p.name}. Save ${inr(save)}. Now ${inr(p.price)}, was ${inr(p.mrp)}.`}>
-                <div className="relative aspect-[2/3] overflow-hidden bg-nf-warm lg:aspect-[4/5]">
-                  <Img imgKey={heroImage(p)} alt="" sizes="(min-width:1024px) 280px, (min-width:768px) 220px, 32vw" position="50% 22%" load={i === 0 ? "eager" : undefined} fillParent imgClassName="transition-transform duration-700 ease-editorial group-hover:scale-[1.05]" />
-                </div>
+            <li key={p.id} className="group/card relative">
+              {/* Image link is a pointer convenience (aria-hidden); the text link below is the one announced. Save / quick view sit beside it, not inside it. */}
+              <div className="relative aspect-[2/3] overflow-hidden bg-nf-warm lg:aspect-[4/5]">
+                <Link href={`/p/${p.slug}`} aria-hidden tabIndex={-1} draggable={false} className="absolute inset-0 block">
+                  <Img imgKey={heroImage(p)} alt="" sizes="(min-width:1024px) 280px, (min-width:768px) 220px, 32vw" position="50% 22%" load={i === 0 ? "eager" : undefined} fillParent />
+                  {p.variants[0].images[1] && (
+                    <span className="absolute inset-0 block opacity-0 transition-opacity duration-500 ease-editorial [@media(hover:hover)]:group-hover/card:opacity-100">
+                      <Img imgKey={p.variants[0].images[1]} alt="" sizes="(min-width:1024px) 280px, 220px" position="50% 22%" fillParent />
+                    </span>
+                  )}
+                </Link>
+                <SaveButton product={p} source="splurge" className="absolute right-1.5 top-1.5 hidden md:inline-flex" />
+                <button type="button" aria-label={`Quick view ${p.name}`} onClick={() => setUI({ quickView: { productId: p.id, variant: 0 } })} className="absolute inset-x-2 bottom-2 hidden h-10 translate-y-2 items-center justify-center gap-2 bg-white/95 text-nf-ink opacity-0 shadow-sm backdrop-blur transition-[opacity,transform,background-color] duration-300 ease-editorial hover:bg-white focus-visible:translate-y-0 focus-visible:opacity-100 group-hover/card:translate-y-0 group-hover/card:opacity-100 lg:flex type-label-sm">
+                  <Eye size={14} aria-hidden /> Quick view
+                </button>
+              </div>
+              <Link href={`/p/${p.slug}`} className="block outline-offset-4" aria-label={`${p.name}. Save ${inr(save)}. Now ${inr(p.price)}, was ${inr(p.mrp)}.`}>
                 <p className="type-label-sm mt-2 text-nf-save">Save {inr(save)}</p>
                 <p className="type-stb3 mt-1 tabular-nums text-nf-ink md:type-stb2">{inr(p.price)}</p>
                 <p className="type-bs2 mt-0.5 tabular-nums text-nf-mrp line-through md:type-bs1"><span className="sr-only">Was </span>{inr(p.mrp)}</p>
@@ -142,11 +156,11 @@ export function BrandSpotlight() {
   const items = SPOTLIGHTS.items;
   return (
     <ModuleSection id="spotlight" title={SPOTLIGHTS.title} subtitle={SPOTLIGHTS.subtitle} bleed>
-      <ul ref={ref} {...handlers} onScroll={onScroll} aria-label="Brand placements" className={cn("relative scrollbar-none flex overflow-x-auto select-none", dragging ? "cursor-grabbing" : "snap-x snap-mandatory lg:cursor-grab")}>
+      <ul ref={ref} {...handlers} onScroll={onScroll} data-drag aria-label="Brand placements" className={cn("relative scrollbar-none flex overflow-x-auto select-none", dragging ? "cursor-grabbing" : "snap-x snap-mandatory lg:cursor-grab")}>
         {items.map((s, i) => (
           <li key={s.id} className="w-full shrink-0 snap-start" aria-label={`${i + 1} of ${items.length}: ${s.name}`}>
             <Link href={s.href} draggable={false} aria-label={`${s.name}, ${s.descriptor}`} className="group block">
-              <div className="relative aspect-[15/7] overflow-hidden md:aspect-[3/1] 2xl:aspect-[7/2]">
+              <div className="nf-reveal relative aspect-[15/7] overflow-hidden md:aspect-[3/1] 2xl:aspect-[7/2]">
                 <Img imgKey={s.img} alt={s.alt} sizes={SIZES.full} position={s.position} fillParent imgClassName="transition-transform duration-[1400ms] ease-editorial group-hover:scale-[1.03]" />
               </div>
               <div className="flex h-14 items-center justify-between gap-3 bg-nf-dark px-4 text-white md:h-16 md:px-6 lg:px-8">
@@ -177,7 +191,7 @@ export function LuxeDarveys() {
     <ModuleSection id="luxe" tone="linen" title={LUXE.title} subtitle={LUXE.subtitle}>
       <div className="grid gap-6 lg:grid-cols-12 lg:items-center lg:gap-12">
         <Link href={edit.href} className="group relative block overflow-hidden lg:col-span-7" aria-label={`${edit.eyebrow}: ${edit.line}`}>
-          <div className="relative aspect-[36/25] lg:aspect-[4/3]">
+          <div className="nf-reveal relative aspect-[36/25] lg:aspect-[4/3]">
             <Img imgKey={edit.img} alt={edit.alt} sizes={SIZES.half} position={edit.position} fillParent imgClassName="transition-transform duration-[1400ms] ease-editorial group-hover:scale-[1.04]" />
             <Scrim>
               <p className="type-label-sm text-white/80">{edit.eyebrow}</p>
