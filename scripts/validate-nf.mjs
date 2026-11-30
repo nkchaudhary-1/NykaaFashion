@@ -8,6 +8,8 @@ import { labelById } from "../src/data/labels.ts";
 import { categoryById } from "../src/data/categories.ts";
 import { editById } from "../src/data/edits.ts";
 import * as nf from "../src/data/nf-home.ts";
+import * as nw from "../src/data/nf-widgets.ts";
+import { NF_FRAMES } from "../src/data/nf-frames.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const errors = [];
@@ -29,6 +31,10 @@ const err = (m) => errors.push(m);
     }
   };
   widgets.forEach(walk);
+  // the rest of the Widgets page (sections 01 / 02 / 03): same walk, plus logos by path and the real products the Luxe tab reads
+  Object.values(nw).forEach(walk);
+  const logos = [...nw.BRAND_WALL.logos, ...nw.GLOBAL_STORES.logos].map((l) => l.src);
+  for (const src of logos) if (!existsSync(resolve(root, "public", src.slice(1)))) err(`nf-widgets: logo ${src} has no file`);
   for (const k of new Set(imgKeys)) if (!img(k)) err(`nf-home: image ${k} has no file`);
   for (const l of nf.LOOKS) for (const id of l.productIds) if (!productById[id]) err(`look ${l.id}: unknown product ${id}`);
   for (const id of nf.PHOTOGRAPHED_IDS) {
@@ -41,6 +47,14 @@ const err = (m) => errors.push(m);
     if (!(it.price > 0)) err(`sample ${it.id}: missing price`);
     if (it.mrp !== undefined && !(it.mrp > it.price)) err(`sample ${it.id}: MRP must exceed price`);
   }
+  for (const it of [...nw.SPLURGE.pieces, ...nw.PICKED.foryou, ...nw.PICKED.brands, ...nw.OCCASION.tabs.flatMap((t) => t.items)]) {
+    if (!(it.price > 0)) err(`sample ${it.id}: missing price`);
+    if (it.mrp !== undefined && !(it.mrp > it.price)) err(`sample ${it.id}: MRP must exceed price`);
+  }
+  if (nw.WEDDING.items.reduce((n, i) => n + i.price, 0) !== nw.WEDDING.total) err("wedding look: item prices must add up to the stated total");
+  // every Figma frame on the Widgets page is accounted for, once
+  const nodes = NF_FRAMES.map((f) => f.node);
+  if (new Set(nodes).size !== nodes.length) err("nf-frames: a Figma node is listed twice");
   const edit = (h) => editById[h.split("/")[2]];
   for (const h of new Set(hrefs)) {
     const ok =
@@ -52,7 +66,7 @@ const err = (m) => errors.push(m);
       (h.startsWith("/seasonal/") && ["winter-edit", "party-store", "nykaa-wali-shaadi"].includes(h.slice(10)));
     if (!ok) err(`nf-home: href ${h} points nowhere`);
   }
-  console.log(`home 2027 content: ${new Set(imgKeys).size} images, ${new Set(hrefs).size} destinations, ${nf.LOOKS.length} looks checked`);
+  console.log(`home 2027 content: ${new Set(imgKeys).size} images, ${new Set(hrefs).size} destinations, ${nf.LOOKS.length} looks, ${NF_FRAMES.length} Figma frames mapped, ${logos.length} logos checked`);
 }
 
 if (errors.length) {

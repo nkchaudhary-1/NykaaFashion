@@ -7,9 +7,31 @@ import { useNfPrefs } from "@/stores/nfPrefs";
 import { DragCursor } from "./DragCursor";
 import { FirstScroll } from "./FirstScroll";
 import { BagsTakeover, FlashSales, GenzCollection, HiddenGems, LuxeCollection, NexpressDiscovery, RevolveCollection, Sneakerland, StylistPreview, Switchboard, WaliShaadi, WinterStore } from "./Flow";
+import { Activewear, BrandSpotlight, BrandWall, CollectionSpotlight, DiscoverStores, GlobalStores, InFocus, LabelsToLove, LooksForYou, MehendiLooks, NewArrivals, OccasionCards, OccasionRail, PickedAroundYou, ShopByBrands, SneakerGuide, Splurge, StylishBrands, TopCategories, TrendingStyles, WeddingLook } from "./Flow2";
 import { RecentlyViewedModule, YourCollections } from "./Modules2";
 
-const REGISTRY: Record<NfModuleId, ComponentType> = {
+export const REGISTRY: Record<NfModuleId, ComponentType> = {
+  trend: TrendingStyles,
+  arrivals: NewArrivals,
+  categories: TopCategories,
+  stylish: StylishBrands,
+  spotlight: BrandSpotlight,
+  brands: ShopByBrands,
+  wall: BrandWall,
+  splurge: Splurge,
+  active: Activewear,
+  lux2: CollectionSpotlight,
+  stores: GlobalStores,
+  discover: DiscoverStores,
+  guide: SneakerGuide,
+  infocus: InFocus,
+  picked: PickedAroundYou,
+  labels: LabelsToLove,
+  looks: LooksForYou,
+  occasion: OccasionRail,
+  occasions: OccasionCards,
+  mehendi: MehendiLooks,
+  wedding: WeddingLook,
   plan: Switchboard,
   flash: FlashSales,
   nexpress: NexpressDiscovery,

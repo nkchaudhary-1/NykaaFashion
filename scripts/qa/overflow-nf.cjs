@@ -1,5 +1,5 @@
 const { chromium } = require("playwright");
-const routes = ["/", "/stylists-picks", "/seasonal/winter-edit", "/seasonal/nykaa-wali-shaadi", "/global/revolve", "/global/darveys", "/nexpress", "/brands", "/wishlist"];
+const routes = ["/", "/stylists-picks", "/seasonal/winter-edit", "/seasonal/nykaa-wali-shaadi", "/global/revolve", "/global/darveys", "/nexpress", "/widgets", "/brands", "/wishlist"];
 const widths = [360, 390, 430, 820, 1024, 1280, 1366, 1440, 1920];
 (async () => {
   const b = await chromium.launch(); let bad = 0, n = 0;

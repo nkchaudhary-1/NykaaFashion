@@ -23,16 +23,16 @@ import { ModuleSection, TextCta } from "./primitives";
  * ↗ only on editorial entries, left-aligned. Every corner is square (global rule).
  */
 
-const arrow = <ArrowUpRight aria-hidden size={12} strokeWidth={2} className="shrink-0" />;
-const click = (module: string, what: string) => () => { tick(8); track("home_module_click", { module, what }); };
+export const arrow = <ArrowUpRight aria-hidden size={12} strokeWidth={2} className="shrink-0" />;
+export const click = (module: string, what: string) => () => { tick(8); track("home_module_click", { module, what }); };
 
 /** Small uppercase line above a title. */
-function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
+export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
   return <p className={cn("type-label-sm text-nf-accent", className)}>{children}</p>;
 }
 
 /** Flat photograph. No zoom, no reveal — the picture is the content. */
-function Photo({ f, ratio, sizes = SIZES.tile, load, className, alt }: { f: FlowImg; ratio?: string; sizes?: string; load?: "eager"; className?: string; alt?: string }) {
+export function Photo({ f, ratio, sizes = SIZES.tile, load, className, alt }: { f: FlowImg; ratio?: string; sizes?: string; load?: "eager"; className?: string; alt?: string }) {
   return (
     <div className={cn("relative overflow-hidden bg-nf-warm", ratio && "aspect-[var(--ar)]", className)} style={ratio ? ({ "--ar": ratio } as CSSProperties) : undefined}>
       <Img imgKey={f.img} alt={alt ?? f.alt} sizes={sizes} position={f.position} load={load} fillParent />
@@ -41,7 +41,7 @@ function Photo({ f, ratio, sizes = SIZES.tile, load, className, alt }: { f: Flow
 }
 
 /** Photograph with its caption below: a serif name, then one underlined editorial link. */
-function Tile({ t, module, ratio = "3/4", className, load, big = false, sans = false }: { t: FlowTile; module: string; ratio?: string; className?: string; load?: "eager"; big?: boolean; sans?: boolean }) {
+export function Tile({ t, module, ratio = "3/4", className, load, big = false, sans = false }: { t: FlowTile; module: string; ratio?: string; className?: string; load?: "eager"; big?: boolean; sans?: boolean }) {
   return (
     <Link href={t.href} onClick={click(module, t.label)} className={cn("group/l block outline-offset-4", className)}>
       <Photo f={t} ratio={ratio} load={load} />
@@ -52,7 +52,7 @@ function Tile({ t, module, ratio = "3/4", className, load, big = false, sans = f
 }
 
 /** Square outlined chips (the existing chip pattern, no pill). */
-function Chips({ items, module, className }: { items: Array<{ label: string; href: string }>; module: string; className?: string }) {
+export function Chips({ items, module, className }: { items: Array<{ label: string; href: string }>; module: string; className?: string }) {
   return (
     <ul className={cn("flex flex-wrap gap-2", className)}>
       {items.map((c) => (
@@ -67,7 +67,7 @@ function Chips({ items, module, className }: { items: Array<{ label: string; hre
 }
 
 /** Primary action: a flat square bar. `outline` is the quiet variant. */
-function BarCta({ href, module, children, className, outline = false }: { href: string; module: string; children: ReactNode; className?: string; outline?: boolean }) {
+export function BarCta({ href, module, children, className, outline = false }: { href: string; module: string; children: ReactNode; className?: string; outline?: boolean }) {
   return (
     <Link href={href} onClick={click(module, String(children))} className={cn("flex h-12 w-full items-center justify-between px-5 type-stb2 transition-colors duration-200 lg:max-w-[420px]", outline ? "border border-nf-ink text-nf-ink hover:bg-nf-ink hover:text-white active:bg-nf-ink active:text-white" : "bg-nf-ink text-white hover:bg-black active:bg-black", className)}>
       <span>{children}</span>
@@ -77,7 +77,7 @@ function BarCta({ href, module, children, className, outline = false }: { href: 
 }
 
 /** Flat solid block attached to a photograph — the PRD's "caption below" for campaign heroes. */
-function Caption({ tone, eyebrow, title, body, cta, className }: { tone: string; eyebrow: string; title: string; body?: string; cta?: { label: string; href: string }; className?: string }) {
+export function Caption({ tone, eyebrow, title, body, cta, className }: { tone: string; eyebrow: string; title: string; body?: string; cta?: { label: string; href: string }; className?: string }) {
   return (
     <div className={cn("flex flex-col justify-end p-5 text-white md:p-7", tone, className)}>
       <p className="type-label-sm text-white/75">{eyebrow}</p>
@@ -95,7 +95,7 @@ function Caption({ tone, eyebrow, title, body, cta, className }: { tone: string;
 /* ── sample products (not in the catalogue): a local, persisted heart ────────────────────────────────────────── */
 const savedStore = createStore<string[]>("nf.sample.saved", [], { persist: "local" });
 
-function SampleHeart({ id, name }: { id: string; name: string }) {
+export function SampleHeart({ id, name }: { id: string; name: string }) {
   const saved = useStore(savedStore);
   const on = saved.includes(id);
   return (
@@ -106,7 +106,7 @@ function SampleHeart({ id, name }: { id: string; name: string }) {
 }
 
 /** Product tile: the photograph carries the card. Brand line, name, price with the ₹ saving — nothing else. */
-function SampleCard({ it, prefix, tint, ratio = "4/5", big = false, load }: { it: SampleItem; prefix: string; tint: string; ratio?: string; big?: boolean; load?: "eager" }) {
+export function SampleCard({ it, prefix, tint, ratio = "4/5", big = false, load, tag }: { it: SampleItem; prefix: string; tint: string; ratio?: string; big?: boolean; load?: "eager"; /** inline label above the brand line (never floats on the photograph) */ tag?: string }) {
   const save = it.mrp ? it.mrp - it.price : 0;
   return (
     <article className="relative flex h-full flex-col">
@@ -117,6 +117,7 @@ function SampleCard({ it, prefix, tint, ratio = "4/5", big = false, load }: { it
         <SampleHeart id={`${prefix}-${it.id}`} name={it.name} />
       </div>
       <Link href={it.href} onClick={click(prefix, it.name)} draggable={false} className="mt-3 flex flex-1 flex-col outline-offset-4">
+        {tag && <p className="type-label-sm mb-1 text-nf-accent">{tag}</p>}
         <p className="type-label-sm text-nf-ink">{it.edit}</p>
         <h3 className={cn("mt-1 text-nf-muted", big ? "type-stm1" : "type-stm2")}>{it.name}</h3>
         <p className="mt-auto flex flex-wrap items-baseline gap-x-2 gap-y-0.5 pt-3 tabular-nums">
@@ -401,8 +402,8 @@ export function HiddenGems() {
       <h3 className="type-serif mt-5 text-[clamp(38px,9vw,88px)] text-nf-forest lg:max-w-[16ch]">{H.title}</h3>
       <div className="mt-8 grid grid-cols-12 gap-3 md:gap-6">
         <p className="type-bl2 col-span-12 text-nf-muted lg:col-span-4 lg:type-bl1">{H.body}</p>
-        <Tile t={a} module="hidden" ratio="3/4" className="col-span-8 lg:col-span-5 lg:col-start-5" big />
-        <Tile t={b} module="hidden" ratio="1/1" className="col-span-4 self-end lg:col-span-3" />
+        <Tile t={a} module="hidden" ratio="3/4" className="col-span-7 lg:col-span-5 lg:col-start-5" big />
+        <Tile t={b} module="hidden" ratio="1/1" className="col-span-5 self-end lg:col-span-3" />
       </div>
       <div className="mt-8 grid gap-3 lg:grid-cols-12 lg:gap-6">
         <div className="bg-nf-forest p-5 text-white lg:col-span-8 lg:p-7">
