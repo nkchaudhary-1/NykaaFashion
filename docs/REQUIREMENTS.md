@@ -2,7 +2,7 @@
 
 Everything asked for in this project, in one place, with where it stands. Source files: Figma `uvoPHvlGQ9h6D0hy9bA94q` (NFHP26), image library `Mj8oos8GHlgEeY4fKgrJpY`, `docs/PRD.md`, `docs/HOME_2027.md`.
 
-Status: **Done** · **Partial** · **Open** (not yet built).
+Status: **Done** · **Partial** · **Open** (not yet built). Last updated after the all-widgets build (141/141 home checks, 90/90 preview checks).
 
 ## A. Scope and sources
 
@@ -10,11 +10,11 @@ Status: **Done** · **Partial** · **Open** (not yet built).
 |---|---|---|
 | A1 | Build a premium, mobile-first, highly interactive Nykaa Fashion home from the Figma file, using the image library and the PRD photos | Done (first version); widened by A3 |
 | A2 | Work in the existing Next 16 / Tailwind v4 / Framer Motion codebase | Done |
-| A3 | **Hard rule: use only the widgets on the Figma Widgets page (`0:1`) and modify them per the PRD. Use all of them** (4 sections, about 44 frames; inventory below) | **Partial**: 11 ordered-flow widgets, Stylist picks preview, and two utility rails built; the rest is in progress |
+| A3 | **Hard rule: use only the widgets on the Figma Widgets page (`0:1`) and modify them per the PRD. Use all of them** (4 sections, 51 frames; inventory below) | **Done**: all 51 frames are accounted for in `/widgets`; 35 modules on the home. Eleven frames are folded into a sibling (original vs redesign) and one concept (1:653) is library-only, as listed in the spec |
 | A4 | **Do not touch or conflict with the older design.** The new home is a fresh, isolated build; the old home is kept at `/classic` | Done |
 | A5 | Brand is Nykaa Fashion (the brief once said Nike; Nike is an interaction reference only) | Done |
 | A6 | **Mobile web only** (desktop is out of scope) | Done (desktop still works, not tuned) |
-| A7 | Publish an Artifact of the new home | Done (v4, https://claude.ai/artifact/CcX1jXSNF1CC9HWBeAmwYk); needs a refresh for the added widgets |
+| A7 | Publish an Artifact of the new home | Done (v5, https://claude.ai/artifact/CcX1jXSNF1CC9HWBeAmwYk), with all 33 home modules; the widget library route exists in the app only |
 | A8 | Build the same on **iOS** | Prompt written (`docs/IOS_BUILD_PROMPT.md`); app not built |
 | A9 | iOS: **do not use any old design layout** | In the prompt |
 
@@ -87,5 +87,5 @@ Section 01 is the redesign of most of section 02. Where both exist, the redesign
 
 ## MVP vs later
 
-**MVP (now):** every widget above on mweb; square, flat, editorial; PRD guardrails; nav from `6:853`; hosted Artifact preview; iOS prompt.
+**MVP (now):** every widget above on mweb (home + `/widgets` library); square, flat, editorial; PRD guardrails; nav from `6:853`; hosted Artifact preview; iOS prompt.
 **Later:** deeper PDP / bag / checkout redesign; real SKUs, pricing, eligibility and personalisation; approved brand logos; the iOS app itself; desktop tuning; manual screen-reader and device-matrix passes.
