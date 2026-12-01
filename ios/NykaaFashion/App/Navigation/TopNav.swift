@@ -5,8 +5,8 @@ import SwiftUI
 /// KIDS on a 42pt row below it, 4pt apart. Everything is square (the Figma's pill and dots
 /// are drawn as blocks: brief §2).
 ///
-///  - `.overHero`: transparent over the hero with a `LinearBlur` behind it (blur strongest at
-///    the top edge, fading out at the bottom of the bar) and white type. The active audience is
+///  - `.overHero`: transparent over the hero with a `LinearBlur` behind it (strongest at the
+///    top edge, held through the type, fading out just below the bar) and white type. The active audience is
 ///    a dark block with a 1pt frame; the others are white at 80%.
 ///  - `.solid`: white, ink type, the active audience framed in ink. Every screen except the
 ///    home's first scroll.
@@ -43,6 +43,12 @@ struct TopNav: View {
         static let pillPadding: CGFloat = 10
         static let labelTracking: CGFloat = 1
         static let frameWidth: CGFloat = 1
+        /// The blur and tint fade out this far BELOW the bar, so the last row of labels does
+        /// not sit where the tint has already gone.
+        static let blurBleed: CGFloat = 32
+        static let blurLayers = 5
+        /// Fraction of each blur layer, and of the tint, held at full strength before it fades.
+        static let blurHold: CGFloat = 0.6
         /// Space between the label blocks. The Figma fixes the TEXT positions (32, 43 and 33pt
         /// apart); with each label's 10pt padding that is 12, 23 and 13pt between blocks.
         static let audienceGaps: [CGFloat] = [12, 23, 13]
@@ -64,15 +70,22 @@ struct TopNav: View {
 
     // MARK: Background
 
-    /// Over the hero: a linear blur, strongest at the top edge and fading to none at the bottom
-    /// of the bar, under a light scrim. On white: a plain white fill. The white fades in OVER
+    /// Over the hero: a linear blur, strongest at the top edge, held through the wordmark row
+    /// and fading out below the audience row, under a dark scrim. On white: a plain white fill. The white fades in OVER
     /// the blur rather than the blur fading out, because a blur inside a fading group stops
     /// sampling what is behind it. The blur is only built while it can be seen.
     private var background: some View {
         ZStack {
             if style == .overHero {
-                LinearBlur(edge: .top, tint: DSColor.scrim)
-                    .transition(.identity)
+                LinearBlur(
+                    edge: .top,
+                    layers: Metrics.blurLayers,
+                    material: .thinMaterial,
+                    hold: Metrics.blurHold,
+                    tint: DSColor.scrim
+                )
+                .padding(.bottom, -Metrics.blurBleed)
+                .transition(.identity)
             }
             DSColor.background.opacity(style == .solid ? 1 : 0)
         }
