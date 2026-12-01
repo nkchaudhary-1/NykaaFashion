@@ -123,6 +123,25 @@ Grids = `Grid`/`LazyVGrid`/`HStack` with `DSSpacing.tile`.
     per-module fade-ups. Honour `@Environment(\.accessibilityReduceMotion)`.
 11. **Fully offline**; copy and prices from Figma in `sample`.
 
+### Lessons from the pilot widgets (read before you start)
+
+- **Letter spacing goes through the style:** `.dsText(DSTextStyle.labelSmall.withTracking(0.9))`. A separate
+  `.tracking(_:)` next to `.dsText` can be overridden by the style's own tracking.
+- **Never put personal data in analytics.** A pincode, name or address is not an event parameter. Send the coarsest
+  useful value (the 3-digit pincode prefix) or nothing.
+- **A utility button carries no ↗**, just like a utility link. Only editorial entries (collection, campaign, look) do,
+  even when the Figma draws an arrow on a button.
+- **Hearts** are `SaveButton(id:)`, overlaid bottom-trailing on the caption block of a tile, never on the photo. Give
+  the caption `.padding(.trailing, DSSize.minTap)` so the text clears it.
+- **Savings are computed, not typed.** A headline like "Save up to ₹1,000" is derived from the products so it can't
+  promise more than the rail shows; use the Figma node's own numbers for the sample.
+- **A text field inside a module** needs a way to put the number pad away: the home scroll view already sets
+  `.scrollDismissesKeyboard(.interactively)`, and a numeric field gets a keyboard "Done" button.
+- **Repeated destinations are a smell.** If four controls open the same place, say so in your report so the design
+  owner can drop some.
+- **Price rows use `PriceLabel`**, wrapped in `ViewThatFits` with a stacked fallback so Dynamic Type never truncates one.
+- **Pseudo-state in a lazy stack** (a typed pincode) can be lost if the module is recycled; mention it, don't work around it.
+
 ## 5. Check your own work before reporting
 
 - `swiftc -parse ios/NykaaFashion/Widgets/<Name>Widget.swift` must pass (syntax only — there is no Xcode here). swiftc lives in a downloaded toolchain, so put it on PATH first:
