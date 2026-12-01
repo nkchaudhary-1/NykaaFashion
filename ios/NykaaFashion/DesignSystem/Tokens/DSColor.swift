@@ -29,9 +29,10 @@ enum DSColor {
     /// Text and icons on a dark inset or over a photograph's scrim.
     static let onDark = Color.white
 
-    /// The ONE gradient the brief allows: a legibility scrim behind the transparent top nav.
-    /// Figma 20:2633 draws it solid black at the top edge fading to clear (`from-black to-transparent`).
-    static let scrim = Color.black
+    /// The legibility scrim behind the transparent top nav, under its `LinearBlur`: a light tint
+    /// at the top edge fading to clear. (Figma 20:2633 draws solid black fading to clear with a
+    /// 0px blur; with a real blur the tint can be lighter. Tune here.)
+    static let scrim = Color.black.opacity(0.3)
 
     // MARK: Navigation (Figma 20:2633 top nav, 20:2595 bottom nav)
     /// Inactive audience labels over the hero (Figma: white at 80%).

@@ -5,9 +5,9 @@ import SwiftUI
 /// KIDS on a 42pt row below it, 4pt apart. Everything is square (the Figma's pill and dots
 /// are drawn as blocks: brief §2).
 ///
-///  - `.overHero`: transparent over the hero, white type, and the one gradient the brief
-///    allows: black at the top edge fading to clear. The active audience is a dark block with
-///    a 1pt frame; the others are white at 80%.
+///  - `.overHero`: transparent over the hero with a `LinearBlur` behind it (blur strongest at
+///    the top edge, fading out at the bottom of the bar) and white type. The active audience is
+///    a dark block with a 1pt frame; the others are white at 80%.
 ///  - `.solid`: white, ink type, the active audience framed in ink. Every screen except the
 ///    home's first scroll.
 ///
@@ -64,12 +64,17 @@ struct TopNav: View {
 
     // MARK: Background
 
-    /// Both fills are always present and crossfade — no hard switch.
+    /// Over the hero: a linear blur, strongest at the top edge and fading to none at the bottom
+    /// of the bar, under a light scrim. On white: a plain white fill. The white fades in OVER
+    /// the blur rather than the blur fading out, because a blur inside a fading group stops
+    /// sampling what is behind it. The blur is only built while it can be seen.
     private var background: some View {
         ZStack {
+            if style == .overHero {
+                LinearBlur(edge: .top, tint: DSColor.scrim)
+                    .transition(.identity)
+            }
             DSColor.background.opacity(style == .solid ? 1 : 0)
-            LinearGradient(colors: [DSColor.scrim, .clear], startPoint: .top, endPoint: .bottom)
-                .opacity(style == .overHero ? 1 : 0)
         }
         .ignoresSafeArea(edges: .top)
     }
