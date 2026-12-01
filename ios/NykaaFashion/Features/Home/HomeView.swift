@@ -32,6 +32,9 @@ struct HomeView: View {
                     }
                 }
             }
+            // A module can hold a text field (the Nexpress pincode check); scrolling puts the
+            // number pad away, because that keypad has no return key.
+            .scrollDismissesKeyboard(.interactively)
             // The hero runs behind the status bar; the nav floats over it.
             .ignoresSafeArea(.container, edges: .top)
             .onScrollGeometryChange(for: NavScrollState.self) { geometry in

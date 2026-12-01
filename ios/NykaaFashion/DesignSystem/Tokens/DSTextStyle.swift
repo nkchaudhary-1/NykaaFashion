@@ -42,6 +42,15 @@ struct DSTextStyle: Equatable {
         return copy
     }
 
+    /// This style with other letter spacing, for a spaced-out overline. Goes through the
+    /// style (not a separate `.tracking` call) so `dsText` cannot override it.
+    func withTracking(_ value: CGFloat) -> DSTextStyle {
+        DSTextStyle(
+            name: name, face: face, size: size, lineHeight: lineHeight,
+            tracking: value, tabularFigures: tabularFigures
+        )
+    }
+
     /// "SemiBold · 32 / 39.68 · ls -0.25" — the same shape as the Figma labels.
     var specification: String {
         "\(face.weightName) · \(Self.trimmed(size)) / \(Self.trimmed(lineHeight)) · ls \(Self.trimmed(tracking))"

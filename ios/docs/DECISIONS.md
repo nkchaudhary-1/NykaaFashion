@@ -23,6 +23,10 @@ rules → image library**, then the brief's own text, then earlier direction in 
 | D15 | **Home ordering is simulated** (`MockHomeRepository`): `browse` is the base order; other intents promote a few modules after the first scroll. Recently viewed / Your collections appear only with history. | Brief §5. Labelled as simulated wherever shown (settings, milestone 3). |
 | D16 | **The "Home Page Old" frame (`20:2091`) is ignored.** | Brief hard rule 1: no old layouts. |
 | D17 | **Square audit** (`scripts/square_audit.sh`) bans `RoundedRectangle`, `Capsule`, `Circle()`, `.cornerRadius`, `UnevenRoundedRectangle`, glass and bordered button styles. The system back button (a glass circle) is replaced by a square `ScreenBar`; sheets set `presentationCornerRadius(0)`. | Brief §2 and §13.1. |
+| D18 | **Savings lead, computed.** Flash finds' banner headline ("Save up to ₹X") is derived from the products on the rail, never typed in, so it cannot promise more than the rail shows. Sample prices are the Figma node's own (₹1,000 / ₹400 / ₹600 off), not the PRD §05 triples. | PRD guardrails: ₹ savings lead, no percentage stickers, no overstated claims. The §05 numbers belong to the Aachho and Offers rails and would contradict a ₹1,000 banner. |
+| D19 | **↗ is for editorial entries only.** Utility links ("View all deals") are plain `TextLink`s; the Nexpress "Discover" action carries no arrow. "Explore" and the two Nexpress sub-edits keep it. | Brief §7 rule 5. The Figma button draws an arrow; the brief ranks above it. |
+| D20 | **Analytics never carry a full pincode.** `nexpressCheck` takes `pincodePrefix` (first 3 digits, the delivery region). | A 6-digit pincode is personal data and the check needs nothing finer. |
+| D21 | **The Nexpress pincode check is simulated and says so.** A fixed list of ten sample prefixes decides "eligible"; the UI states "Simulated check" and each result says "Simulated result." The home scroll view dismisses the keyboard on scroll because the number pad has no return key. | Brief: no fake behaviour presented as real. |
 
 ## Open
 

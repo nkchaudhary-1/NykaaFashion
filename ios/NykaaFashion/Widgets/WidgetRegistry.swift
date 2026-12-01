@@ -8,6 +8,8 @@ enum WidgetRegistry {
     static func view(for id: ModuleID) -> some View {
         switch id {
         case .whatsThePlan: WhatsThePlanWidget()
+        case .flashFinds: FlashFindsWidget()
+        case .nexpress: NexpressWidget()
         default:
             UnbuiltWidget(id: id)
         }

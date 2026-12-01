@@ -134,6 +134,18 @@ final class TextStyleTests: XCTestCase {
         XCTAssertFalse(plain.tabularFigures)
     }
 
+    func testWithTrackingChangesOnlyTheLetterSpacing() {
+        let base = DSTextStyle.labelSmall.tabular()
+        let spaced = base.withTracking(0.9)
+        XCTAssertEqual(spaced.tracking, 0.9)
+        XCTAssertEqual(spaced.name, base.name)
+        XCTAssertEqual(spaced.face, base.face)
+        XCTAssertEqual(spaced.size, base.size)
+        XCTAssertEqual(spaced.lineHeight, base.lineHeight)
+        XCTAssertTrue(spaced.tabularFigures, "the tabular flag must survive")
+        XCTAssertEqual(DSTextStyle.labelSmall.tracking, 0, "the token itself is unchanged")
+    }
+
     func testNoStyleIsSmallerThanTheElevenPointFloor() {
         for style in DSTextStyle.all + [.editorialTitle, .editorialDisplay, .editorialHero] {
             XCTAssertGreaterThanOrEqual(style.size, 11, style.name)
@@ -183,12 +195,12 @@ final class AnalyticsEventTests: XCTestCase {
         XCTAssertEqual(AnalyticsEvent.lookSave(id: "i", saved: false).name, "look_save")
         XCTAssertEqual(AnalyticsEvent.lookAdd(id: "i").name, "look_add")
         XCTAssertEqual(AnalyticsEvent.seasonSwitch(season: "s").name, "season_switch")
-        XCTAssertEqual(AnalyticsEvent.nexpressCheck(pincode: "400001", eligible: true).name, "nexpress_check")
+        XCTAssertEqual(AnalyticsEvent.nexpressCheck(pincodePrefix: "400", eligible: true).name, "nexpress_check")
     }
 
     func testParametersCarryTheDetails() {
-        XCTAssertEqual(AnalyticsEvent.nexpressCheck(pincode: "400001", eligible: false).parameters,
-                       ["pincode": "400001", "eligible": "false"])
+        XCTAssertEqual(AnalyticsEvent.nexpressCheck(pincodePrefix: "400", eligible: false).parameters,
+                       ["pincode_prefix": "400", "eligible": "false"])
         XCTAssertEqual(AnalyticsEvent.homeModuleClick(module: "luxe", target: "collection:luxe").parameters,
                        ["module": "luxe", "target": "collection:luxe"])
     }
