@@ -96,3 +96,11 @@ struct Photo: View {
             .accessibilityIdentifier("photo.\(name)")
     }
 }
+
+extension Photo {
+    /// The unlabelled form the docs use: `Photo("nf-flash-1", aspect: 4.0 / 5.0, label: "…")`.
+    /// (In an extension so the memberwise `Photo(name:…)` stays available too.)
+    init(_ name: String, aspect: CGFloat? = 4.0 / 5.0, contentMode: ContentMode = .fill, label: String? = nil) {
+        self.init(name: name, aspect: aspect, contentMode: contentMode, label: label)
+    }
+}

@@ -9,7 +9,7 @@ Nothing on this page has been compiled in Xcode yet.
 | Widget | Figma node | Module / view | Status | What the PRD changed |
 |---|---|---|---|---|
 | First scroll (hero · L2 lead-ins · coupon strip) | `1:2963 (PRD 11) → 1:3555, 1:426, 6:855` | firstScroll | ⬜ | |
-| What's the plan? | `1:1014 (in 1:1013)` | whatsThePlan | ⬜ | |
+| What's the plan? | `1:1014 (in 1:1013)` | whatsThePlan → `WhatsThePlanWidget` | 🟨 | Lead plan + staggered pair on one linen surface (Figma: three identical cards on tinted fills); chips are plain squares placed above the plans and act as a selector, no ↗ (Figma: pills with ↗ below); title Playfair 30 Regular (Figma 32 Medium: only Regular is bundled); overlines 12pt (Figma 10). Bags/Accessories link copy and destination ids are invented. |
 | Flash finds · Price crash | `1:1033` | flashFinds | ⬜ | |
 | Nexpress discovery | `1:1052` | nexpress | ⬜ | |
 | Genz collection | `1:926 (in 1:925)` | genz | ⬜ | |

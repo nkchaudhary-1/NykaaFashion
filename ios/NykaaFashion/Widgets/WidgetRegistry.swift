@@ -7,6 +7,7 @@ enum WidgetRegistry {
     @ViewBuilder
     static func view(for id: ModuleID) -> some View {
         switch id {
+        case .whatsThePlan: WhatsThePlanWidget()
         default:
             UnbuiltWidget(id: id)
         }
