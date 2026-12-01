@@ -6,10 +6,13 @@ compiled in the environment that wrote it, so the rules do the checking.
 
 ## 0. Read first
 
+> `BRIEF.md` and `PRD_TEXT.txt` are **local-only copies** (git-excluded: internal product documents, not committed).
+> They are restored from the Figma file / the user's brief if the working environment is rebuilt.
+
 | What | Where |
 |---|---|
-| The brief (hard rules §0, visual direction §2, PRD guardrails §4, interaction §7, honesty §8, accessibility §12) | `/root/.claude/uploads/49fdff6a-4d5f-5caf-bd65-1644d161ccf1/a02f134c-IOS_BUILD_PROMPT.md` |
-| The PRD text from the Figma Requirements page (what changed, interaction, handoff notes per widget) | `/tmp/claude-0/-home-user/49fdff6a-4d5f-5caf-bd65-1644d161ccf1/scratchpad/nfhp26/requirements.txt` — `grep -n` for your widget's words |
+| The brief (hard rules §0, visual direction §2, PRD guardrails §4, interaction §7, honesty §8, accessibility §12) | `ios/docs/BRIEF.md` |
+| The PRD text from the Figma Requirements page (what changed, interaction, handoff notes per widget; sections 01–13) | `ios/docs/PRD_TEXT.txt` — `grep -n` for your widget's words |
 | Decisions already made | `ios/docs/DECISIONS.md` |
 | An existing widget as a pattern | `ios/NykaaFashion/Widgets/` (once any exist) |
 
@@ -122,7 +125,9 @@ Grids = `Grid`/`LazyVGrid`/`HStack` with `DSSpacing.tile`.
 
 ## 5. Check your own work before reporting
 
-- `swiftc -parse ios/NykaaFashion/Widgets/<Name>Widget.swift` must pass (syntax only — there is no Xcode here).
+- `swiftc -parse ios/NykaaFashion/Widgets/<Name>Widget.swift` must pass (syntax only — there is no Xcode here). swiftc lives in a downloaded toolchain, so put it on PATH first:
+  `export PATH="$(ls -d /tmp/claude-0/*/49fdff6a-4d5f-5caf-bd65-1644d161ccf1/scratchpad/swift-toolchain/swift-*/usr/bin | head -1):$PATH"`
+  (if that directory doesn't exist yet, the toolchain is still downloading: do everything else first and retry; if it never appears, say so in your report).
 - `./ios/scripts/square_audit.sh` must pass.
 - Re-read your file against the screenshot and against §4, line by line. **A swiftc parse does not type-check
   SwiftUI** — so be conservative: use APIs you are certain exist on iOS 26, no invented modifiers, no unverified
