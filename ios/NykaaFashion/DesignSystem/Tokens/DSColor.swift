@@ -30,7 +30,18 @@ enum DSColor {
     static let onDark = Color.white
 
     /// The ONE gradient the brief allows: a legibility scrim behind the transparent top nav.
-    static let scrim = Color.black.opacity(0.5)
+    /// Figma 20:2633 draws it solid black at the top edge fading to clear (`from-black to-transparent`).
+    static let scrim = Color.black
+
+    // MARK: Navigation (Figma 20:2633 top nav, 20:2595 bottom nav)
+    /// Inactive audience labels over the hero (Figma: white at 80%).
+    static let onDarkMuted = Color.white.opacity(0.8)
+    /// The active audience block over the hero, and the tint of the main bottom-nav block (Figma: black at 20%).
+    static let navTint = Color.black.opacity(0.2)
+    /// The tint of the separate Stores block (Figma: black at 50%).
+    static let navTintStrong = Color.black.opacity(0.5)
+    /// The 1pt frame on the active audience block over the hero (Figma: white at 30%).
+    static let navEdge = Color.white.opacity(0.3)
 
     // MARK: Brand
     /// Nykaa pink, used with restraint.

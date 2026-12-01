@@ -42,6 +42,15 @@ struct DSTextStyle: Equatable {
         return copy
     }
 
+    /// This style in another face, e.g. a Medium cut of a semibold label. Size, line height
+    /// and tracking stay; every Inter face shares the same natural line height.
+    func withFace(_ newFace: DSFontFace) -> DSTextStyle {
+        DSTextStyle(
+            name: name, face: newFace, size: size, lineHeight: lineHeight,
+            tracking: tracking, tabularFigures: tabularFigures
+        )
+    }
+
     /// This style with other letter spacing, for a spaced-out overline. Goes through the
     /// style (not a separate `.tracking` call) so `dsText` cannot override it.
     func withTracking(_ value: CGFloat) -> DSTextStyle {

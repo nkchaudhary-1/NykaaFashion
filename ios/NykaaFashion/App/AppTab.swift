@@ -18,14 +18,15 @@ enum AppTab: String, CaseIterable, Identifiable, Hashable {
         }
     }
 
-    /// SF Symbol; the selected item uses the `.fill` variant.
-    var systemImage: String {
+    /// The Figma icon: an SVG in the asset catalogue, template-tinted (white, or navy when
+    /// the item is selected). One glyph per tab; the selected state is the white block.
+    var iconName: String {
         switch self {
-        case .home: "house"
-        case .search: "magnifyingglass"
-        case .edits: "tag"
-        case .wishlist: "heart"
-        case .stores: "storefront"
+        case .home: "nav-home"
+        case .search: "nav-search"
+        case .edits: "nav-edits"
+        case .wishlist: "nav-wishlist"
+        case .stores: "nav-stores"
         }
     }
 

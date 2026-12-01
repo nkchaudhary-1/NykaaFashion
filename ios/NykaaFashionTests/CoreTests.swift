@@ -134,6 +134,22 @@ final class TextStyleTests: XCTestCase {
         XCTAssertFalse(plain.tabularFigures)
     }
 
+    func testWithFaceChangesOnlyTheFace() {
+        let base = DSTextStyle.labelSmall
+        let medium = base.withFace(.medium)
+        XCTAssertEqual(medium.face, .medium)
+        XCTAssertEqual(medium.name, base.name)
+        XCTAssertEqual(medium.size, base.size)
+        XCTAssertEqual(medium.lineHeight, base.lineHeight)
+        XCTAssertEqual(medium.tracking, base.tracking)
+        XCTAssertEqual(base.face, .semibold, "the token itself is unchanged")
+        // The navigation labels chain both: Medium, 11pt (the PRD floor), 0.1 tracking.
+        let navLabel = base.withFace(.medium).withTracking(0.1)
+        XCTAssertEqual(navLabel.face, .medium)
+        XCTAssertEqual(navLabel.tracking, 0.1)
+        XCTAssertGreaterThanOrEqual(navLabel.size, 11)
+    }
+
     func testWithTrackingChangesOnlyTheLetterSpacing() {
         let base = DSTextStyle.labelSmall.tabular()
         let spaced = base.withTracking(0.9)
