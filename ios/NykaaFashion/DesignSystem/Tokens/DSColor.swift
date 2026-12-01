@@ -21,6 +21,8 @@ enum DSColor {
     static let muted = Color(hex: 0x686565)
     static let dark = Color(hex: 0x272421)
     static let white = Color.white
+    /// The page behind everything: plain white (light mode only). Modules paint their own `DSSurface` on top.
+    static let background = Color.white
 
     static let textPrimary = ink
     static let textSecondary = muted
