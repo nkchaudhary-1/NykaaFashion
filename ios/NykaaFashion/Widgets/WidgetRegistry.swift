@@ -7,6 +7,7 @@ enum WidgetRegistry {
     @ViewBuilder
     static func view(for id: ModuleID) -> some View {
         switch id {
+        case .firstScroll: FirstScrollWidget()
         case .whatsThePlan: WhatsThePlanWidget()
         case .flashFinds: FlashFindsWidget()
         case .nexpress: NexpressWidget()
